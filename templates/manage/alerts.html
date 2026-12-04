@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Alertes{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Alertes d'absentéisme</h1></div><p class="muted">Seuil : {{ threshold }} absences dans une matière</p></div>
+{% if items %}<div class="table-wrap"><table>
+  <thead><tr><th>Déclenchée le</th><th>Étudiant</th><th>Groupe</th><th>Matière</th><th class="num">Absences</th></tr></thead>
+  <tbody>{% for a in items %}<tr><td class="mono">{{ a.created_at|date:"d/m/Y H:i" }}</td><td><strong>{{ a.student.display_name }}</strong></td><td>{{ a.student.student.group }}</td><td>{{ a.subject.name }}</td><td class="num"><span class="chip bad">{{ a.absences }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aucun étudiant n'a atteint le seuil.</p>{% endif %}
+{% endblock %}

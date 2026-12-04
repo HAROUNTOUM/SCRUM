@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Outils{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Outils</h1></div><a class="btn ghost small" href="{% url 'admin_simulator' %}">Lecteur virtuel</a></div>
+<div class="grid-2">
+<section class="block"><h2>Paramètres</h2>
+  <p class="muted">Seuil d'alerte, retards, délais, établissement et semestres se règlent sur la page dédiée.</p>
+  <p><a class="btn ghost" href="{% url 'parametres' %}">Ouvrir les paramètres</a></p></section>
+<section class="block"><h2>Import d'étudiants (CSV)</h2>
+  <p class="muted">Colonnes : matricule, nom, prenom, email, promo, section (facultative), groupe, carte. Séparateur « ; » ou « , ». Une ligne invalide n'empêche pas les autres.</p>
+  <form method="post" action="{% url 'admin_import' %}" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    <div>{{ import_form.file.label_tag }}{{ import_form.file }}</div><button class="btn">Importer</button></form></section>
+</div>
+<section class="block"><h2>Historique des modifications</h2>
+  {% if history %}<div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Auteur</th><th>Action</th><th>Cible</th><th>Avant → Après</th><th>Motif</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td class="mono">{{ h.at|date:"d/m/Y H:i" }}</td><td>{{ h.actor.display_name|default:"système" }}</td><td>{{ h.action|action_label }}</td><td class="mono">{{ h.target }}</td>
+      <td>{{ h.old_value|status_word }} → {{ h.new_value|status_word }}</td><td>{{ h.reason }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Aucune modification enregistrée.</p>{% endif %}</section>
+{% endblock %}

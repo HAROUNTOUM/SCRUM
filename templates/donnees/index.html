@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Données{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Données</h1></div>
+  <p class="muted">Promo → section (facultative) → groupe → étudiants</p></div>
+{% for name, items in sections.items %}
+<section class="block"><h2>{{ name }}</h2>
+  <ul class="registry">
+  {% for item in items %}<li>
+    <a href="{% url 'data_list' item.entity.slug %}"><b>{{ item.entity.plural }}</b><span class="muted">{{ item.entity.hint }}</span></a>
+    <span class="count">{{ item.count }}</span>
+    <span class="row">{% if item.entity.slug == 'emploi-du-temps' %}<a class="btn small ghost" href="{% url 'timetable_import' %}">Importer</a>{% endif %}<a class="btn small ghost" href="{% url 'data_create' item.entity.slug %}">Ajouter {{ item.entity.label }}</a></span>
+  </li>{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

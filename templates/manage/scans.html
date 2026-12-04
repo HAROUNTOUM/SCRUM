@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Pointages{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Historique des pointages</h1></div>
+  <a class="btn ghost small" href="?{% if not only_refused %}refus=1{% endif %}">{% if only_refused %}Tout afficher{% else %}Refus seulement{% endif %}</a></div>
+{% if page.object_list %}<div class="table-wrap"><table>
+  <thead><tr><th>Heure</th><th>Carte</th><th>Personne</th><th>Lecteur</th><th>Séance</th><th>Résultat</th></tr></thead>
+  <tbody>{% for s in page.object_list %}<tr><td class="mono">{{ s.at|date:"d/m/Y H:i:s" }}</td><td class="mono">{{ s.card_uid }}</td><td>{{ s.user.display_name|default:"—" }}</td>
+    <td>{{ s.reader.name|default:"—" }}</td><td>{{ s.session.slot.subject.name|default:"—" }}</td>
+    <td><span class="chip {% if s.ok %}ok{% else %}bad{% endif %}">{{ s.code|scan_label }}</span> <span class="muted">{{ s.message }}</span></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Page {{ page.number }} / {{ page.paginator.num_pages }}
+  {% if page.has_previous %}· <a href="?page={{ page.previous_page_number }}{% if only_refused %}&refus=1{% endif %}">Précédente</a>{% endif %}
+  {% if page.has_next %}· <a href="?page={{ page.next_page_number }}{% if only_refused %}&refus=1{% endif %}">Suivante</a>{% endif %}</p>
+{% else %}<p class="empty">Aucun pointage.</p>{% endif %}
+{% endblock %}

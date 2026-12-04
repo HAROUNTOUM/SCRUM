@@ -1,0 +1,7 @@
+Django>=6.0,<6.1
+openpyxl
+reportlab
+dj-database-url
+psycopg[binary]
+coverage
+django-allauth[socialaccount]>=65.23,<66

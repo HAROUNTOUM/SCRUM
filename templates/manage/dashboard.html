@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Tableau de bord</h1></div>
+  <p class="muted">Seuil d'alerte actuel : <strong>{{ threshold }}</strong> absences par matière</p></div>
+
+<div class="kpis">
+  <div class="kpi"><b>{{ d.students }}</b><span>Étudiants</span></div>
+  <div class="kpi"><b>{{ d.teachers }}</b><span>Enseignants</span></div>
+  <div class="kpi"><b>{{ d.groups }}</b><span>Groupes</span></div>
+  <div class="kpi"><b>{{ d.subjects }}</b><span>Matières</span></div>
+  <div class="kpi"><b>{{ d.sessions_done }}<small style="font-size:0.4em;color:var(--ink-soft)"> / {{ d.sessions_scheduled }}</small></b><span>Séances réalisées / prévues</span></div>
+</div>
+<div class="kpis">
+  <div class="kpi"><b>{{ d.overall_rate }}%</b><span>Taux de présence global</span></div>
+  <div class="kpi"><b>{{ d.unjustified }}</b><span>Absences non justifiées</span></div>
+  <div class="kpi"><b>{{ d.justified }}</b><span>Absences justifiées</span></div>
+  <div class="kpi{% if d.pending_justifications %} alert{% endif %}"><b>{{ d.pending_justifications }}</b><span>Justificatifs en attente</span></div>
+  <div class="kpi{% if d.alert_count %} alert{% endif %}"><b>{{ d.alert_count }}</b><span>Étudiants au seuil</span></div>
+</div>
+
+<div class="grid-2">
+  <section class="block"><h2>À traiter</h2>
+    {% if d.pending_list %}<div class="table-wrap"><table><tbody>{% for j in d.pending_list %}<tr>
+      <td class="mono">{{ j.created_at|date:"d/m" }}</td><td>{{ j.student.display_name }}</td><td><a class="btn small ghost" href="{% url 'justif_detail' j.pk %}">Examiner</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">Aucun justificatif en attente.</p>{% endif %}</section>
+  <section class="block"><h2>Étudiants au seuil</h2>
+    {% if d.alerts %}<div class="table-wrap"><table><tbody>{% for a in d.alerts %}<tr><td><strong>{{ a.student.display_name }}</strong></td><td>{{ a.subject.name }}</td>
+      <td class="num"><span class="chip bad">{{ a.absences }} abs.</span></td></tr>{% endfor %}</tbody></table></div>
+    <p><a href="{% url 'admin_alerts' %}">Voir toutes les alertes →</a></p>
+    {% else %}<p class="empty">Aucun étudiant n'a atteint le seuil.</p>{% endif %}</section>
+</div>
+
+<div class="grid-2">
+  <section class="block"><h2>Assiduité par groupe</h2>
+    {% if d.by_group %}<div class="table-wrap"><table><tbody>{% for g in d.by_group %}<tr><td>{{ g.name }}</td>
+      <td style="width:45%"><div class="bar" role="img" aria-label="{{ g.rate }} % de présence"><i style="width:{{ g.rate }}%"></i></div></td><td class="num">{{ g.rate }}%</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">Pas encore de données.</p>{% endif %}</section>
+  <section class="block"><h2>Assiduité par matière</h2>
+    {% if d.by_subject %}<div class="table-wrap"><table><tbody>{% for s in d.by_subject %}<tr><td>{{ s.name }}</td>
+      <td style="width:45%"><div class="bar" role="img" aria-label="{{ s.rate }} % de présence"><i style="width:{{ s.rate }}%"></i></div></td><td class="num">{{ s.rate }}%</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">Pas encore de données.</p>{% endif %}</section>
+</div>
+
+<section class="block"><h2>Volume horaire des enseignants</h2>
+  {% if d.hours %}<div class="table-wrap"><table>
+    <thead><tr><th>Enseignant</th><th class="num">Séances</th><th class="num">Prévues à ce jour</th><th class="num">Effectuées</th></tr></thead>
+    <tbody>{% for h in d.hours %}<tr><td>{{ h.teacher.display_name }}</td><td class="num">{{ h.sessions_done }}</td><td class="num">{{ h.planned_hours|hours }}</td><td class="num">{{ h.done_hours|hours }}</td></tr>{% endfor %}</tbody></table></div>
+  <p><a href="{% url 'admin_hours' %}">Détail et exports →</a></p>{% else %}<p class="empty">Aucune séance.</p>{% endif %}</section>
+{% endblock %}

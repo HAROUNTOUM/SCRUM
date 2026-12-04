@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Séances{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Séances</h1></div></div>
+<details class="block"><summary><strong>Générer les séances depuis l'emploi du temps</strong></summary>
+  <form method="post" action="{% url 'session_generate' %}" class="filters" style="margin-top:var(--space-3)">{% csrf_token %}
+    <div>{{ generate_form.date_from.label_tag }}{{ generate_form.date_from }}</div><div>{{ generate_form.date_to.label_tag }}{{ generate_form.date_to }}</div>
+    <div><button class="btn">Générer</button></div></form></details>
+<form class="filters" method="get">
+  <div>{{ form.date_from.label_tag }}{{ form.date_from }}</div><div>{{ form.date_to.label_tag }}{{ form.date_to }}</div>
+  <div>{{ form.promo.label_tag }}{{ form.promo }}</div><div>{{ form.group.label_tag }}{{ form.group }}</div><div>{{ form.teacher.label_tag }}{{ form.teacher }}</div><div>{{ form.status.label_tag }}{{ form.status }}</div>
+  <div><button class="btn small">Filtrer</button></div></form>
+{% if page.object_list %}<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Horaire</th><th>Matière</th><th>Groupe</th><th>Enseignant</th><th>Salle</th><th>Statut</th><th></th></tr></thead>
+  <tbody>{% for s in page.object_list %}<tr>
+    <td class="mono">{{ s.date|date:"d/m/Y" }}</td><td class="mono">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td>
+    <td>{{ s.slot.subject.name }}{% if s.is_makeup %} <span class="chip info">Rattrapage</span>{% endif %}</td><td>{{ s.slot.group }}</td><td>{{ s.slot.teacher.display_name }}</td><td>{{ s.slot.room }}</td>
+    <td><span class="chip {% if s.status == 'open' %}ok{% elif s.status == 'cancelled' or s.status == 'missed' %}bad{% elif s.status == 'closed' %}off{% else %}info{% endif %}">{{ s.get_status_display }}</span></td>
+    <td><a class="btn small ghost" href="{% url 'session_detail' s.pk %}">Détail</a></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Page {{ page.number }} / {{ page.paginator.num_pages }}
+  {% if page.has_previous %}· <a href="?{{ query }}&page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+  {% if page.has_next %}· <a href="?{{ query }}&page={{ page.next_page_number }}">Suivante</a>{% endif %}</p>
+{% else %}<p class="empty">Aucune séance. Générez-les depuis l'emploi du temps.</p>{% endif %}
+{% endblock %}

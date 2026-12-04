@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Justification #{{ j.pk }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Justificatifs</span><h1>Demande de {{ j.student.display_name }}</h1></div>
+  <span class="chip {% if j.status == 'accepted' %}ok{% elif j.status == 'refused' %}bad{% else %}warn{% endif %}">{{ j.get_status_display }}</span></div>
+<div class="grid-2">
+  <section class="block"><h2>Informations fournies</h2>
+    <p><strong>Motif</strong><br>{{ j.reason|linebreaksbr }}</p>
+    <p><strong>Document</strong><br>{% if j.document %}<a href="{% url 'justif_document' j.pk %}" target="_blank" rel="noopener">Ouvrir le document</a>{% else %}<span class="muted">Aucun document joint</span>{% endif %}</p>
+    <div class="table-wrap"><table><caption>Absences concernées</caption><tbody>{% for a in j.absences.all %}<tr>
+      <td class="mono">{{ a.session.date|date:"d/m/Y" }} {{ a.session.start_time|time:"H:i" }}</td><td>{{ a.session.slot.subject.name }}</td><td>{{ a.get_status_display }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section class="block"><h2>Décision</h2>
+    {% if j.status == 'pending' %}
+    <form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}
+      <div class="checklist">{{ form.decision }}</div>{{ form.decision.errors }}
+      <div><label for="{{ form.observation.id_for_label }}">Observation (obligatoire pour un refus)</label>{{ form.observation }}</div>
+      <div class="row"><button class="btn">Enregistrer</button><a class="btn ghost" href="{% url 'justif_queue' %}">Retour</a></div>
+    </form>
+    {% else %}
+    <p>Traitée par <strong>{{ j.decided_by.display_name|default:"—" }}</strong> le {{ j.decided_at|date:"d/m/Y H:i" }}.</p>
+    <p>{{ j.observation|default:"Aucune observation." }}</p><p><a href="{% url 'justif_queue' %}">← Retour à la liste</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

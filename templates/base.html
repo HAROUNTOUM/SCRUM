@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Registre{% endblock %} — Registre des présences</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="{% url 'home' %}">Registre<small>{{ institution.institution_name }}{% if institution.academic_year %} · {{ institution.academic_year }}{% endif %}</small></a>
+    {% if user.is_authenticated %}
+    <nav class="nav" aria-label="Navigation principale">
+      {% if user.is_admin_role %}
+        <a href="{% url 'admin_dashboard' %}"{% if nav == 'dashboard' %} aria-current="page"{% endif %}>Tableau de bord</a>
+        <a href="{% url 'sessions_list' %}"{% if nav == 'sessions' %} aria-current="page"{% endif %}>Séances</a>
+        <a href="{% url 'justif_queue' %}"{% if nav == 'justifs' %} aria-current="page"{% endif %}>Justificatifs</a>
+        <a href="{% url 'admin_absences' %}"{% if nav == 'absences' %} aria-current="page"{% endif %}>Absences</a>
+        <a href="{% url 'admin_hours' %}"{% if nav == 'hours' %} aria-current="page"{% endif %}>Volume horaire</a>
+        <a href="{% url 'admin_alerts' %}"{% if nav == 'alerts' %} aria-current="page"{% endif %}>Alertes</a>
+        <a href="{% url 'admin_scans' %}"{% if nav == 'scans' %} aria-current="page"{% endif %}>Pointages</a>
+        <a href="{% url 'data_index' %}"{% if nav == 'data' %} aria-current="page"{% endif %}>Données</a>
+        <a href="{% url 'admin_tools' %}"{% if nav == 'tools' %} aria-current="page"{% endif %}>Outils</a>
+        <a href="{% url 'parametres' %}"{% if nav == 'settings' %} aria-current="page"{% endif %}>Paramètres</a>
+      {% elif user.is_teacher %}
+        <a href="{% url 'teacher_today' %}" aria-current="page">Mes séances</a>
+      {% elif user.is_student %}
+        <a href="{% url 'student_dashboard' %}"{% if nav == 'student' %} aria-current="page"{% endif %}>Mon assiduité</a>
+        <a href="{% url 'student_absences' %}"{% if nav == 'absences' %} aria-current="page"{% endif %}>Mes absences</a>
+        <a href="{% url 'justification_list' %}"{% if nav == 'justifs' %} aria-current="page"{% endif %}>Mes justificatifs</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <a class="bell" href="{% url 'notifications' %}" aria-label="Notifications, {{ unread_count }} non lue{{ unread_count|pluralize }}">Notifications{% if unread_count %}<b>{{ unread_count }}</b>{% endif %}</a>
+      <span>{{ user.display_name }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn small ghost" style="color:inherit;border-color:currentColor">Quitter</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main id="contenu">
+  {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

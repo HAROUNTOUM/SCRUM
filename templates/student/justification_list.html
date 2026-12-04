@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Mes justificatifs{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Espace étudiant</span><h1>Mes justificatifs</h1></div>
+  <a class="btn" href="{% url 'justification_new' %}">Nouvelle demande</a></div>
+{% if items %}<div class="table-wrap"><table>
+  <thead><tr><th>Envoyée le</th><th>Absences</th><th>Motif</th><th>Statut</th><th>Observation de l'administration</th></tr></thead>
+  <tbody>{% for j in items %}<tr>
+    <td class="mono">{{ j.created_at|date:"d/m/Y" }}</td>
+    <td>{% for a in j.absences.all %}{{ a.session.date|date:"d/m" }} {{ a.session.slot.subject.name }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+    <td>{{ j.reason|truncatechars:80 }}{% if j.document %}<br><a href="{% url 'justif_document' j.pk %}" target="_blank" rel="noopener">Document joint</a>{% endif %}</td>
+    <td><span class="chip {% if j.status == 'accepted' %}ok{% elif j.status == 'refused' %}bad{% else %}warn{% endif %}">{{ j.get_status_display }}</span></td>
+    <td>{{ j.observation|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aucune demande envoyée.</p>{% endif %}
+{% endblock %}

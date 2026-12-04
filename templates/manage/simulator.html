@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Lecteur virtuel{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Outils</span><h1>Lecteur virtuel</h1></div></div>
+<p class="muted">Simule un badge : le moteur de pointage est exactement celui du vrai lecteur.</p>
+<form method="post" class="reader">{% csrf_token %}
+  <div>{{ form.reader.label_tag }}{{ form.reader }}</div>
+  <div>{{ form.uid.label_tag }}{{ form.uid }}{{ form.uid.errors }}</div>
+  <button class="btn">Passer la carte</button>
+  <div class="screen{% if result and not result.ok %} bad{% endif %}" role="status">{% if result %}{% if result.ok %}✓{% else %}✗{% endif %} {{ result.code|scan_label }} — {{ result.message }}{% else %}En attente d'une carte…{% endif %}</div>
+</form>
+<p><a href="{% url 'admin_tools' %}">← Outils</a></p>
+{% endblock %}

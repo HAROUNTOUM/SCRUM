@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Séance{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">{{ session.slot.group }} · {{ session.slot.room }}</span><h1>{{ session.slot.subject.name }}</h1>
+  <p class="muted mono">{{ session.date|date:"d/m/Y" }} · {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}</p></div>
+  <div class="row"><span class="chip {% if session.status == 'open' %}ok{% else %}off{% endif %}">{{ session.get_status_display }}</span>
+  {% if session.status == 'open' %}<form method="post" action="{% url 'teacher_close' session.pk %}">{% csrf_token %}<button class="btn danger">Clôturer la séance</button></form>{% endif %}</div></div>
+<div class="kpis"><div class="kpi"><b>{{ present }}</b><span>Présents</span></div><div class="kpi"><b>{{ roster|length }}</b><span>Inscrits</span></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Étudiant</th><th>Matricule</th><th>Pointage</th><th>Heure</th></tr></thead>
+  <tbody>{% for r in roster %}<tr><td>{{ r.student.display_name }}</td><td class="mono">{{ r.student.student.matricule }}</td>
+    <td><span class="chip {{ r.tone }}">{{ r.label }}{% if r.attendance.late %} · retard{% endif %}</span></td>
+    <td class="mono">{{ r.attendance.scan_at|time:"H:i"|default:"" }}</td></tr>{% endfor %}</tbody></table></div>
+<p><a href="{% url 'teacher_today' %}">← Mes séances</a></p>
+{% endblock %}

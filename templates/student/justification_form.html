@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Justifier une absence{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Espace étudiant</span><h1>Justifier une absence</h1></div></div>
+{% if form.absences.field.queryset.exists %}
+<form method="post" enctype="multipart/form-data" class="stack">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div><label>{{ form.absences.label }}</label><div class="checklist">{{ form.absences }}</div>{{ form.absences.errors }}</div>
+  <div><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
+  <div><label for="{{ form.document.id_for_label }}">{{ form.document.label }}</label>{{ form.document }}{{ form.document.errors }}</div>
+  <div class="row"><button class="btn">Envoyer</button><a class="btn ghost" href="{% url 'student_absences' %}">Annuler</a></div>
+</form>
+{% else %}<p class="empty">Aucune absence à justifier. Une absence se justifie dans les {{ deadline_days }} jours qui suivent.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if obj %}{{ obj }}{% else %}Ajouter {{ entity.label }}{% endif %}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow"><a href="{% url 'data_index' %}">Données</a> · <a href="{% url 'data_list' entity.slug %}">{{ entity.plural }}</a></span>
+  <h1>{% if obj %}{{ obj }}{% else %}Ajouter {{ entity.label }}{% endif %}</h1></div>
+  {% if obj and entity.can_delete %}<a class="btn small danger" href="{% url 'data_delete' entity.slug obj.pk %}">Supprimer</a>{% endif %}</div>
+<div class="grid-2">
+<form method="post" class="stack" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<ul class="messages"><li class="error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</li></ul>{% endif %}
+  {% for field in form %}
+  <div class="{% if field.field.widget.input_type == 'checkbox' %}checklist{% endif %}">
+    {% if field.field.widget.input_type == 'checkbox' %}<label>{{ field }} {{ field.label }}</label>
+    {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true" style="color:var(--accent)">*</span>{% endif %}</label>{{ field }}{% endif %}
+    {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="row"><button class="btn">Enregistrer</button><a class="btn ghost" href="{% url 'data_list' entity.slug %}">Annuler</a></div>
+</form>
+{% if reader_token %}
+<aside class="block"><h2>Jeton du lecteur</h2>
+  <p class="muted">À saisir dans la configuration du lecteur (en-tête <span class="mono">X-Reader-Token</span>). Ne le communiquez qu'à la personne qui installe le lecteur.</p>
+  <p><input type="text" readonly value="{{ reader_token }}" class="mono" aria-label="Jeton du lecteur" onclick="this.select()"></p>
+  <form method="post" action="{% url 'reader_rotate' obj.pk %}" onsubmit="return confirm('Générer un nouveau jeton ? L\'ancien cessera immédiatement de fonctionner.')">{% csrf_token %}
+    <button class="btn ghost small">Régénérer le jeton</button></form>
+</aside>{% endif %}
+</div>
+{% endblock %}

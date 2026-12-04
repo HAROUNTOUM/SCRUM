@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Mes séances{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Espace enseignant</span><h1>Mes séances</h1></div><p class="muted mono">{{ today|date:"l d F Y" }}</p></div>
+<p class="muted">Passez votre carte sur le lecteur de la salle pour ouvrir une séance, puis clôturez-la ici (ou elle sera clôturée automatiquement à la fin du créneau).</p>
+{% if sessions %}<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Horaire</th><th>Matière</th><th>Groupe</th><th>Salle</th><th>Statut</th><th></th></tr></thead>
+  <tbody>{% for s in sessions %}<tr{% if s.date == today %} style="background:var(--paper-2)"{% endif %}>
+    <td class="mono">{{ s.date|date:"D d/m" }}</td><td class="mono">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td>
+    <td><strong>{{ s.slot.subject.name }}</strong>{% if s.is_makeup %} <span class="chip info">Rattrapage</span>{% endif %}</td><td>{{ s.slot.group }}</td><td>{{ s.slot.room }}</td>
+    <td><span class="chip {% if s.status == 'open' %}ok{% elif s.status == 'cancelled' %}bad{% elif s.status == 'closed' %}off{% else %}info{% endif %}">{{ s.get_status_display }}</span></td>
+    <td>{% if s.status == 'open' or s.status == 'closed' %}<a class="btn small ghost" href="{% url 'teacher_session' s.pk %}">Liste d'appel</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aucune séance prévue dans les 7 prochains jours.</p>{% endif %}
+
+{% if month %}<div class="kpis" style="margin-top:var(--space-5)">
+  <div class="kpi"><b>{{ month.done_hours|hours }}</b><span>Effectuées ce mois-ci</span></div>
+  <div class="kpi"><b>{{ month.sessions_done }}</b><span>Séances réalisées</span></div>
+  <div class="kpi{% if month.gap < 0 %} alert{% endif %}"><b>{{ month.gap|hours }}</b><span>Écart avec le prévu</span></div>
+</div>{% endif %}
+
+<section class="block"><h2>30 derniers jours</h2>
+{% if recent %}<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Horaire</th><th>Matière</th><th>Groupe</th><th>Statut</th><th></th></tr></thead>
+  <tbody>{% for s in recent %}<tr>
+    <td class="mono">{{ s.date|date:"D d/m" }}</td><td class="mono">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td>
+    <td>{{ s.slot.subject.name }}</td><td>{{ s.slot.group }}</td>
+    <td><span class="chip {% if s.status == 'closed' %}off{% else %}bad{% endif %}">{{ s.get_status_display }}</span></td>
+    <td>{% if s.status == 'closed' %}<a class="btn small ghost" href="{% url 'teacher_session' s.pk %}">Liste d'appel</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aucune séance passée sur cette période.</p>{% endif %}</section>
+{% endblock %}

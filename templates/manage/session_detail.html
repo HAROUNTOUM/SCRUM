@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load registre %}
+{% block title %}Séance{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">{{ session.slot.group }} · {{ session.slot.room }} · {{ session.slot.teacher.display_name }}</span><h1>{{ session.slot.subject.name }}{% if session.is_makeup %} <span class="chip info">Rattrapage</span>{% endif %}</h1>
+  <p class="muted mono">{{ session.date|date:"d/m/Y" }} · {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}</p></div>
+  <div class="row"><span class="chip info">{{ session.get_status_display }}</span>
+  {% if can_cancel %}<form method="post" action="{% url 'session_cancel' session.pk %}" onsubmit="return confirm('Annuler cette séance ?')">{% csrf_token %}<button class="btn danger small">Annuler la séance</button></form>{% endif %}</div></div>
+<section class="block"><h2>Présences</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Étudiant</th><th>Statut</th><th>Heure</th>{% if can_correct %}<th>Corriger (motif obligatoire)</th>{% endif %}</tr></thead>
+  <tbody>{% for r in roster %}<tr><td>{{ r.student.display_name }}<br><span class="muted mono">{{ r.student.student.matricule }}</span></td>
+    <td><span class="chip {{ r.tone }}">{{ r.label }}{% if r.attendance.late %} · retard{% endif %}</span>{% if r.attendance.manual %} <span class="chip off">manuel</span>{% endif %}</td>
+    <td class="mono">{{ r.attendance.scan_at|time:"H:i"|default:"" }}</td>
+    {% if can_correct %}<td><form method="post" action="{% url 'attendance_correct' session.pk %}" class="row">{% csrf_token %}
+      <input type="hidden" name="student" value="{{ r.student.pk }}">
+      <select name="status" aria-label="Nouveau statut" style="width:auto"><option value="present">Présent</option><option value="absent">Absent</option><option value="justified">Absent justifié</option></select>
+      <input type="text" name="reason" required maxlength="500" placeholder="Motif" aria-label="Motif" style="width:12rem">
+      <button class="btn small ghost">Corriger</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>
+<div class="grid-2">
+<section class="block"><h2>Séance de rattrapage</h2>
+  <form method="post" action="{% url 'session_makeup' session.pk %}" class="stack">{% csrf_token %}
+    <div>{{ makeup_form.date.label_tag }}{{ makeup_form.date }}</div><div>{{ makeup_form.start.label_tag }}{{ makeup_form.start }}</div><div>{{ makeup_form.end.label_tag }}{{ makeup_form.end }}</div>
+    <button class="btn ghost">Programmer</button></form></section>
+<section class="block"><h2>Journal des pointages</h2>
+  {% if scans %}<div class="table-wrap"><table><tbody>{% for sc in scans %}<tr><td class="mono">{{ sc.at|date:"H:i:s" }}</td><td>{{ sc.user.display_name|default:sc.card_uid }}</td>
+    <td><span class="chip {% if sc.ok %}ok{% else %}bad{% endif %}">{{ sc.code|scan_label }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Aucun pointage.</p>{% endif %}</section></div>
+<p><a href="{% url 'sessions_list' %}">← Toutes les séances</a></p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ entity.plural }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow"><a href="{% url 'data_index' %}">Données</a></span><h1>{{ entity.plural }}</h1></div>
+  <div class="row">{% if entity.slug == 'emploi-du-temps' %}<a class="btn ghost" href="{% url 'timetable_import' %}">Importer (CSV / JSON)</a>{% endif %}
+  <a class="btn" href="{% url 'data_create' entity.slug %}">Ajouter {{ entity.label }}</a></div></div>
+{% if entity.hint %}<p class="muted">{{ entity.hint }}</p>{% endif %}
+<form class="filters" method="get" role="search">
+  {% if entity.search %}<div><label for="q">Rechercher</label><input id="q" type="text" name="q" value="{{ q }}" placeholder="Nom, code, e-mail…"></div>{% endif %}
+  {% for f in filters %}<div><label for="f-{{ f.filter.param }}">{{ f.filter.label }}</label>
+    <select id="f-{{ f.filter.param }}" name="{{ f.filter.param }}"><option value="">Tous</option>
+    {% for v, l in f.choices %}<option value="{{ v }}"{% if v == f.value %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+  {% if entity.search or filters %}<div><button class="btn small">Filtrer</button>{% if q or query %} <a class="btn small ghost" href="{% url 'data_list' entity.slug %}">Réinitialiser</a>{% endif %}</div>{% endif %}
+</form>
+{% if rows %}<div class="table-wrap"><table>
+  <thead><tr>{% for h, _ in entity.columns %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>{% for obj, cells in rows %}<tr>
+    {% for c in cells %}<td>{% if c.tone %}<span class="chip {{ c.tone }}">{{ c.text }}</span>{% elif forloop.first %}<a href="{% url 'data_edit' entity.slug obj.pk %}"><strong>{{ c.text }}</strong></a>{% else %}{{ c.text }}{% endif %}</td>{% endfor %}
+    <td><a class="btn small ghost" href="{% url 'data_edit' entity.slug obj.pk %}">Modifier</a></td>
+  </tr>{% endfor %}</tbody></table></div>
+<p class="muted">{{ page.paginator.count }} élément{{ page.paginator.count|pluralize }} · page {{ page.number }} / {{ page.paginator.num_pages }}
+  {% if page.has_previous %}· <a href="?{{ query }}&page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+  {% if page.has_next %}· <a href="?{{ query }}&page={{ page.next_page_number }}">Suivante</a>{% endif %}</p>
+{% else %}<p class="empty">{% if q or query %}Aucun résultat pour ces critères.{% else %}Rien pour le moment. <a href="{% url 'data_create' entity.slug %}">Ajouter {{ entity.label }}</a>.{% endif %}</p>{% endif %}
+{% endblock %}

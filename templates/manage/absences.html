@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Absences{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Absences par étudiant</h1></div>
+  <a class="btn ghost small" href="{% url 'admin_absences_xlsx' %}?{{ query }}">Exporter en Excel</a></div>
+<form class="filters" method="get"><div>{{ form.promo.label_tag }}{{ form.promo }}</div><div>{{ form.group.label_tag }}{{ form.group }}</div><div>{{ form.subject.label_tag }}{{ form.subject }}</div>
+  <div class="checklist"><label>{{ form.only_at_threshold }} {{ form.only_at_threshold.label }}</label></div><div><button class="btn small">Filtrer</button></div></form>
+{% if page.object_list %}<div class="table-wrap"><table>
+  <thead><tr><th>Étudiant</th><th>Groupe</th><th>Matière</th><th class="num">Séances</th><th class="num">Présences</th><th class="num">Non just.</th><th class="num">Just.</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for r in page.object_list %}<tr><td><strong>{{ r.student.display_name }}</strong><br><span class="muted mono">{{ r.student.student.matricule }}</span></td><td>{{ r.group }}</td><td>{{ r.subject.name }}</td>
+    <td class="num">{{ r.held }}</td><td class="num">{{ r.present }}</td><td class="num">{{ r.unjustified }}</td><td class="num">{{ r.justified }}</td>
+    <td class="num">{% if r.at_threshold %}<span class="chip bad">{{ r.absences }}</span>{% else %}{{ r.absences }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Page {{ page.number }} / {{ page.paginator.num_pages }}
+  {% if page.has_previous %}· <a href="?{{ query }}&page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+  {% if page.has_next %}· <a href="?{{ query }}&page={{ page.next_page_number }}">Suivante</a>{% endif %}</p>
+{% else %}<p class="empty">Aucune donnée d'assiduité.</p>{% endif %}
+{% endblock %}

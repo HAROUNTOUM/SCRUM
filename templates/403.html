@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}<div class="auth"><span class="eyebrow">Erreur 403</span><h1>Accès refusé</h1><p>Cette page est réservée à un autre profil.</p><p><a class="btn" href="{% url 'home' %}">Retour à l'accueil</a></p></div>{% endblock %}

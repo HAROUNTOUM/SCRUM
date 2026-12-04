@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Paramètres{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Paramètres</h1></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="grid-2">
+  <section class="block"><h2>Établissement</h2><div class="stack">
+    {% for field in config_form %}<div class="{% if field.field.widget.input_type == 'checkbox' %}checklist{% endif %}">
+      {% if field.field.widget.input_type == 'checkbox' %}<label>{{ field }} {{ field.label|capfirst }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>{{ field }}{% endif %}
+      {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <p class="helptext">Les dates de semestre servent au regroupement « par semestre » du volume horaire et à la génération des séances.</p>
+  </div></section>
+  <section class="block"><h2>Règles d'assiduité</h2><div class="stack">
+    {% for field in rules_form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+  </div></section>
+</div>
+<p><button class="btn">Enregistrer les paramètres</button></p>
+</form>
+<section class="block"><h2>Connexion</h2>
+  <div class="table-wrap"><table><tbody>
+    <tr><td>Méthode</td><td>Google uniquement, comptes existants seulement</td></tr>
+    <tr><td>Domaine autorisé</td><td class="mono">@{{ google_domain }}</td></tr>
+    <tr><td>Identifiants Google</td><td>{% if google_ready %}<span class="chip ok">Configurés</span>{% else %}<span class="chip bad">Manquants</span> <span class="muted">variables GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET</span>{% endif %}</td></tr>
+    <tr><td>Connexion par mot de passe</td><td>{% if password_login %}<span class="chip warn">Activée (développement)</span>{% else %}<span class="chip ok">Désactivée</span>{% endif %}</td></tr>
+  </tbody></table></div>
+  <p class="helptext">Ces réglages de sécurité se modifient côté serveur (variables d'environnement), pas depuis l'interface.</p>
+</section>
+{% endblock %}

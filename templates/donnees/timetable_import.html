@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Importer l'emploi du temps{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow"><a href="{% url 'data_index' %}">Données</a> · <a href="{% url 'data_list' 'emploi-du-temps' %}">Emploi du temps</a></span>
+  <h1>Importer l'emploi du temps</h1></div>
+  <div class="row"><a class="btn ghost small" href="{% url 'timetable_example' 'csv' %}">Modèle CSV</a><a class="btn ghost small" href="{% url 'timetable_example' 'json' %}">Modèle JSON</a></div></div>
+
+<div class="grid-2">
+<form method="post" enctype="multipart/form-data" class="stack" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div><label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>{{ form.file }}{{ form.file.errors }}</div>
+  <fieldset class="scope"><legend>{{ form.scope.label }}</legend>
+    {% for radio in form.scope %}<label class="scope-option">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+  </fieldset>
+  <div class="scope-pick" data-scope="promo"><label for="{{ form.promo.id_for_label }}">{{ form.promo.label }}</label>{{ form.promo }}{{ form.promo.errors }}</div>
+  <div class="scope-pick" data-scope="section"><label for="{{ form.section.id_for_label }}">{{ form.section.label }}</label>{{ form.section }}{{ form.section.errors }}</div>
+  <div class="checklist"><label>{{ form.replace }} {{ form.replace.label }}</label><p class="helptext">{{ form.replace.help_text }}</p></div>
+  <div class="checklist"><label>{{ form.dry_run }} {{ form.dry_run.label }}</label></div>
+  <div class="row"><button class="btn">Lancer l'import</button><a class="btn ghost" href="{% url 'data_list' 'emploi-du-temps' %}">Annuler</a></div>
+</form>
+
+<aside class="block"><h2>Format</h2>
+  <p class="muted">Une ligne (CSV) ou un objet (JSON) = un créneau hebdomadaire. Séparateur CSV « ; » ou « , ».</p>
+  <div class="table-wrap"><table><tbody>
+    <tr><td class="mono">promo</td><td>Nom de la promo (créée si absente)</td></tr>
+    <tr><td class="mono">section</td><td>Facultatif</td></tr>
+    <tr><td class="mono">groupe</td><td>Nom du groupe dans la promo</td></tr>
+    <tr><td class="mono">jour</td><td>lundi … dimanche, ou 1 … 7</td></tr>
+    <tr><td class="mono">debut, fin</td><td>HH:MM</td></tr>
+    <tr><td class="mono">matiere</td><td>Code ; <span class="mono">matiere_nom</span> pour créer une nouvelle matière</td></tr>
+    <tr><td class="mono">enseignant</td><td>E-mail d'un enseignant existant</td></tr>
+    <tr><td class="mono">salle</td><td>Nom de la salle (créée si absente)</td></tr>
+  </tbody></table></div>
+  <p class="helptext">Tout ou rien : si une ligne est invalide ou crée un conflit (même groupe, enseignant ou salle sur un horaire qui se chevauche), rien n'est enregistré.</p>
+</aside>
+</div>
+
+{% if report %}
+<section class="block" id="rapport">
+  <h2>{% if not report.ok %}Import refusé{% elif report.dry_run %}Simulation : voici ce qui serait fait{% else %}Import effectué{% endif %}</h2>
+  <div class="kpis">
+    <div class="kpi"><b>{{ report.created|length }}</b><span>{% if report.dry_run %}À créer{% else %}Créés{% endif %}</span></div>
+    <div class="kpi"><b>{{ report.unchanged|length }}</b><span>Déjà présents</span></div>
+    <div class="kpi"><b>{{ report.removed|length }}</b><span>{% if report.dry_run %}À supprimer{% else %}Supprimés{% endif %}</span></div>
+    <div class="kpi"><b>{{ report.out_of_scope|length }}</b><span>Hors périmètre (ignorés)</span></div>
+    <div class="kpi{% if report.errors %} alert{% endif %}"><b>{{ report.errors|length }}</b><span>Erreurs</span></div>
+  </div>
+  {% if report.errors %}<ul class="messages">{% for e in report.errors %}<li class="error">{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% if report.kept %}<ul class="messages">{% for e in report.kept %}<li class="warning">Conservé : {{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% if report.created %}<details open><summary><strong>{% if report.dry_run %}Créneaux à créer{% else %}Créneaux créés{% endif %}</strong></summary><ul>{% for e in report.created %}<li>{{ e }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if report.removed %}<details><summary><strong>Créneaux {% if report.dry_run %}à supprimer{% else %}supprimés{% endif %}</strong></summary><ul>{% for e in report.removed %}<li>{{ e }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if report.out_of_scope %}<details><summary><strong>Lignes hors périmètre</strong></summary><ul>{% for e in report.out_of_scope %}<li>{{ e }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if report.ok and report.dry_run %}<p class="muted">Pour enregistrer, décochez « Simuler seulement » et relancez l'import avec le même fichier.</p>{% endif %}
+</section>
+{% endif %}
+
+<script>
+  // Show only the promo / section picker that matches the chosen scope.
+  (function () {
+    const radios = document.querySelectorAll('input[name="scope"]');
+    const picks = document.querySelectorAll('.scope-pick');
+    function sync() {
+      const value = (document.querySelector('input[name="scope"]:checked') || {}).value || 'all';
+      picks.forEach(p => { p.hidden = p.dataset.scope !== value; });
+    }
+    radios.forEach(r => r.addEventListener('change', sync));
+    sync();
+  })();
+</script>
+{% endblock %}

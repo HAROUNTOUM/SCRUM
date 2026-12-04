@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Mon assiduité{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">Espace étudiant</span><h1>Mon assiduité</h1></div>
+  <a class="btn" href="{% url 'justification_new' %}">Justifier une absence</a></div>
+{% for s in alerts %}
+<p class="messages"><span class="error" style="padding:var(--space-3) var(--space-4);border-left:4px solid var(--bad);background:var(--bad-bg);display:block">
+  <strong>Avertissement :</strong> {{ s.absences }} absence{{ s.absences|pluralize }} en {{ s.subject.name }} (seuil : {{ s.threshold }}).</span></p>
+{% endfor %}
+<section class="block">
+  {% if stats %}<div class="table-wrap"><table>
+    <caption>Situation par matière</caption>
+    <thead><tr><th>Matière</th><th class="num">Séances tenues</th><th class="num">Présences</th><th class="num">Non justifiées</th><th class="num">Justifiées</th><th>Statut</th></tr></thead>
+    <tbody>{% for s in stats %}<tr>
+      <td><strong>{{ s.subject.name }}</strong></td><td class="num">{{ s.held }}</td><td class="num">{{ s.present }}</td>
+      <td class="num">{{ s.unjustified }}</td><td class="num">{{ s.justified }}</td>
+      <td>{% if s.at_threshold %}<span class="chip bad">Seuil atteint</span>{% elif s.absences %}<span class="chip warn">{{ s.absences }}/{{ s.threshold }}</span>{% else %}<span class="chip ok">Assidu</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Aucune séance enregistrée pour le moment.</p>{% endif %}
+</section>
+<section class="block">
+  <h2>Dernières absences</h2>
+  {% if recent %}<div class="table-wrap"><table><tbody>{% for a in recent %}<tr>
+    <td class="mono">{{ a.session.date|date:"d/m/Y" }} {{ a.session.start_time|time:"H:i" }}</td><td>{{ a.session.slot.subject.name }}</td>
+    <td>{% if a.status == 'justified' %}<span class="chip ok">Justifiée</span>{% else %}<span class="chip bad">Non justifiée</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <p><a href="{% url 'student_absences' %}">Voir tout l'historique →</a></p>
+  {% else %}<p class="empty">Aucune absence. Continuez ainsi.</p>{% endif %}
+</section>
+{% endblock %}
