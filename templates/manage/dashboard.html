@@ -1,8 +1,12 @@
 {% extends "base.html" %}{% load registre %}
 {% block title %}Tableau de bord{% endblock %}
 {% block content %}
-<div class="pagehead"><div><span class="eyebrow">Administration</span><h1>Tableau de bord</h1></div>
-  <p class="muted">Seuil d'alerte actuel : <strong>{{ threshold }}</strong> absences par matière</p></div>
+<div class="pagehead hero"><div><span class="eyebrow">Administration</span><h1>Tableau de bord</h1>
+  <p class="muted hero-note">Pilotez les séances, les absences et les justificatifs en un coup d'œil. Seuil d'alerte actuel : <strong>{{ threshold }}</strong> absences par matière.</p></div>
+  <div class="hero-actions">
+    <a class="btn" href="{% url 'sessions_list' %}">Gérer les séances</a>
+    <a class="btn ghost" href="{% url 'justif_queue' %}">Justificatifs</a>
+  </div></div>
 
 <div class="kpis">
   <div class="kpi"><b>{{ d.students }}</b><span>Étudiants</span></div>
