@@ -79,6 +79,9 @@ DATABASES = {
 
 AUTH_USER_MODEL = "accounts.User"
 
+# Short institution label used in the compact header (the full name stays in the footer).
+INSTITUTION_SHORT_NAME = os.environ.get("INSTITUTION_SHORT_NAME", "ESTIN")
+
 # --- Sign-in: Google only, restricted to the institution's domain and to existing accounts.
 GOOGLE_ALLOWED_DOMAIN = os.environ.get("GOOGLE_ALLOWED_DOMAIN", "estin.dz").lower()
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")

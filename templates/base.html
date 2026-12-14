@@ -1,24 +1,38 @@
 {% load static %}<!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#040406">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f3f5f7" id="theme-color">
   <title>{% block title %}Registre{% endblock %} — Registre des présences</title>
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="{% static 'js/theme-init.js' %}"></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{% url 'home' %}">
-      <img class="brand-logo" src="{% static 'img/estin-logo-light.png' %}" alt="ESTIN" width="136" height="34">
-      <span class="brand-text">Registre<small>{{ institution.institution_name }}{% if institution.academic_year %} · {{ institution.academic_year }}{% endif %}</small></span>
+    <a class="brand" href="{% url 'home' %}" aria-label="Registre — accueil">
+      <img class="brand-logo logo-on-light" src="{% static 'img/estin-logo.png' %}" alt="ESTIN" width="88" height="32">
+      <img class="brand-logo logo-on-dark" src="{% static 'img/estin-logo-light.png' %}" alt="ESTIN" width="88" height="32">
+      <span class="brand-text">Registre<small>{{ institution_short }}{% if institution.academic_year %} · {{ institution.academic_year }}{% endif %}</small></span>
     </a>
+    <div class="topbar-actions">
+      {% if user.is_authenticated %}
+      <div class="who">
+        <a class="bell" href="{% url 'notifications' %}" aria-label="Notifications, {{ unread_count }} non lue{{ unread_count|pluralize }}">Notifications{% if unread_count %}<b>{{ unread_count }}</b>{% endif %}</a>
+        <span>{{ user.display_name }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn small ghost">Quitter</button></form>
+      </div>
+      {% endif %}
+      <button class="theme-toggle" type="button" aria-label="Basculer le thème sombre" aria-pressed="false" title="Thème clair / sombre">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      </button>
+    </div>
     {% if user.is_authenticated %}
     <nav class="nav" aria-label="Navigation principale">
       {% if user.is_admin_role %}
@@ -40,11 +54,6 @@
         <a href="{% url 'justification_list' %}"{% if nav == 'justifs' %} aria-current="page"{% endif %}>Mes justificatifs</a>
       {% endif %}
     </nav>
-    <div class="who">
-      <a class="bell" href="{% url 'notifications' %}" aria-label="Notifications, {{ unread_count }} non lue{{ unread_count|pluralize }}">Notifications{% if unread_count %}<b>{{ unread_count }}</b>{% endif %}</a>
-      <span>{{ user.display_name }}</span>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn small ghost" style="color:inherit;border-color:currentColor">Quitter</button></form>
-    </div>
     {% endif %}
   </div>
 </header>
@@ -53,8 +62,9 @@
   {% block content %}{% endblock %}
 </main>
 <footer class="site-footer">
-  <img class="crest" src="{% static 'img/estin-crest.png' %}" alt="Armes ESTIN" width="30" height="30">
-  <img src="{% static 'img/estin-logo-light.png' %}" alt="ESTIN" width="104" height="26">
+  <img class="logo-on-light" src="{% static 'img/estin-logo.png' %}" alt="ESTIN" width="87" height="32">
+  <img class="logo-on-dark" src="{% static 'img/estin-logo-light.png' %}" alt="ESTIN" width="87" height="32">
+  <span class="footer-sep" aria-hidden="true"></span>
   <span>Registre des présences · {{ institution.institution_name }}{% if institution.academic_year %} · {{ institution.academic_year }}{% endif %}</span>
   {% if user.is_authenticated %}<span class="spacer">Connecté en tant que {{ user.display_name }}</span>{% endif %}
 </footer>
