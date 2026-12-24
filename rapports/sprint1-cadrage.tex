@@ -9,30 +9,28 @@
 \sprintcover{Sprint 1}{Cadrage et fondations contractuelles}
 {17 -- 30 novembre 2026}
 {Du 17 au 30 novembre 2026 (2 semaines)}
-{{Clôturé -- livrables validés en revue de sprint}}
-{\begin{tabular}{@{}lll@{}}
+{Clôturé -- livrables validés en revue de sprint}
+{\small\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
   \textbf{Scrum Master} & Djouza Younes & animation, rituels, impediments \\
   \textbf{Product Owner} & Taki Ziani & vision, backlog, arbitrages métier \\
   \textbf{Backend Developer} & Toum Abdelalim & architecture, API, données \\
-  \textbf{Frontend Developer} & Youssef Rahal & interface, intégration UI \\
-  \textbf{Designer} & Nasserdine Benyahia & design system, maquettes
-\end{tabular}}
+  \textbf{Frontend \& Designer} & Youssef Rahal & interface, intégration UI, design, maquettes
+\end{tabularx}}
 
 \newpage
 \tableofcontents
 \newpage
 
 \section{Synthèse exécutive}
-Le Sprint 1 est consacré au \textbf{cadrage} de la plateforme « Registre » de l'ESTIN, dont le
-module M1 automatise le suivi des absences par cartes RFID. En deux semaines, l'équipe a posé les
+Le Sprint 1 est consacré au \textbf{cadrage} du projet
+« Conception et réalisation d'une solution intelligente de gestion des absences par cartes RFID » de l'ESTIN. En deux semaines, l'équipe a posé les
 accords structurants qui conditionnent tous les incréments suivants : accès au dépôt et à
-l'authentification $\texttt{@estin.dz}$, état des lieux du code existant, décisions d'architecture
+l'authentification \estinmail, état des lieux du code existant, décisions d'architecture
 (ADR), charte d'API, modèle de données commun et design system.
 
 Côté métier, les ateliers de brainstorming ont produit une carte fonctionnelle et une première
-liste de user stories, base du backlog affiné au Sprint 2. Le périmètre retenu se limite au module
-M1 et au socle minimal nécessaire (comptes et rôles, documents, notifications, audit) ; les
-modules M2 (PFE) et M3 (Parcours pro) restent hors périmètre.
+liste de user stories, base du backlog affiné au Sprint 2. Le périmètre retenu se limite à la gestion des absences et au socle minimal nécessaire (comptes et rôles, documents, notifications, audit) ; les
+modules PFE et Parcours pro restent hors périmètre.
 
 \begin{encadre}[Résultat du sprint]
   6 livrables d'architecture et 3 livrables métier formalisés, 6 ADR rédigés,
@@ -43,7 +41,7 @@ modules M2 (PFE) et M3 (Parcours pro) restent hors périmètre.
 \section{Équipe, rôles et gouvernance}
 \subsection{Composition de l'équipe Scrum}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.19} L{0.19} Y@{}}
 \toprule
 \textbf{Rôle} & \textbf{Membre} & \textbf{Responsabilités principales} \\
 \midrule
@@ -56,12 +54,8 @@ Product Owner & Taki Ziani &
 Backend Developer & Toum Abdelalim &
   Architecture serveur (Django / PostgreSQL), API, modèle de données,
   authentification, sécurité, pipelines CI et recette. \\
-Frontend Developer & Youssef Rahal &
-  Intégration des écrans, composants réutilisables, accessibilité et
-  comportements côté client. \\
-Designer & Nasserdine Benyahia &
-  Design system, palette et typographie ESTIN, maquettes des écrans
-  prioritaires et validation ergonomique. \\
+Frontend Developer \& Designer & Youssef Rahal &
+  Intégration des écrans, composants réutilisables, accessibilité, comportements côté client, design system, palette et typographie ESTIN, maquettes et validation ergonomique. \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -77,7 +71,7 @@ Designer & Nasserdine Benyahia &
 
 \section{Objectif et périmètre du sprint}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{.22} Y@{}}
 \toprule
 \textbf{Objectif du sprint (Sprint Goal)} &
   Établir un socle d'accords techniques et fonctionnels ambiguïté-zéro, permettant
@@ -85,12 +79,12 @@ Designer & Nasserdine Benyahia &
   sans décision bloquante. \\
 \midrule
 \textbf{Dans le périmètre} &
-  Dépôt GitHub et accès $\texttt{@estin.dz}$, audit du code, ADR, charte d'API,
+  Dépôt GitHub et accès \estinmail, audit du code, ADR, charte d'API,
   modèle de données commun, design system, brainstorming, carte fonctionnelle,
-  première liste de user stories (module M1 uniquement). \\
+  première liste de user stories (gestion des absences uniquement). \\
 \midrule
 \textbf{Hors périmètre} &
-  Développement applicatif, modules M2 et M3, pointage NFC/QR, application mobile
+  Développement applicatif, modules PFE et Parcours pro, pointage NFC/QR, application mobile
   native, intégration ENT/LMS, génération de PDF et environnement de recette
   (planifiés aux Sprints 2 et 3). \\
 \bottomrule
@@ -98,7 +92,7 @@ Designer & Nasserdine Benyahia &
 \end{center}
 
 \section{Livrables Architecture}
-\subsection{Dépôt GitHub et accès \texttt{@estin.dz}}
+\subsection{Dépôt GitHub et accès \estinmail}
 Le dépôt \url{https://github.com/HAROUNTOUM/SCRUM} est organisé selon une structure
 prévisible pour l'ensemble de l'équipe : applications Django par domaine
 (\texttt{accounts}, \texttt{academics}, \texttt{attendance}, \texttt{justifications},
@@ -107,11 +101,11 @@ prévisible pour l'ensemble de l'équipe : applications Django par domaine
 
 La gouvernance du dépôt comprend :
 \begin{itemize}
-  \item \textbf{Contrôle d'accès} : équipe GitHub dédiée, droit d'écriture pour les cinq
+  \item \textbf{Contrôle d'accès} : équipe GitHub dédiée, droit d'écriture pour les quatre
         membres, protection de \texttt{main} (revue obligatoire, vérifications CI),
-        comptes institutionnels validés sur le domaine \texttt{@estin.dz}.
+        comptes institutionnels validés sur le domaine \estinmail.
   \item \textbf{Authentification applicative} : Google OAuth restreint aux adresses
-        vérifiées \texttt{@estin.dz} (\texttt{GOOGLE\_ALLOWED\_DOMAIN=estin.dz}) ; la
+        vérifiées \estinmail (\path{GOOGLE_ALLOWED_DOMAIN=estin.dz}) ; la
         connexion ne crée jamais de compte, elle exige un compte préalablement créé par
         l'administration avec la même adresse e-mail.
   \item \textbf{Organisation du suivi} : 3 jalons (Sprint 1, 2, 3), étiquettes par
@@ -127,15 +121,15 @@ La gouvernance du dépôt comprend :
 Un audit initial du dépôt a été réalisé afin d'établir une base factuelle avant toute
 évolution :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{.17} Y L{.22}@{}}
 \toprule
 \textbf{Domaine} & \textbf{Constat} & \textbf{Suite décidée} \\
 \midrule
 Socle & Django, configuration par variables d'environnement,
   \texttt{DJANGO\_DEBUG=0} par défaut & Conserver, durcir la CI \\
-Données & Modèles M1 présents (promos, groupes, matières, séances,
+Données & Modèles présents (promos, groupes, matières, séances,
   pointages, justificatifs) & Stabiliser le modèle commun \\
-Sécurité & OAuth $\texttt{@estin.dz}$, CSRF, rôles, jeton lecteur & Formaliser dans les ADR \\
+Sécurité & OAuth \estinmail, CSRF, rôles, jeton lecteur & Formaliser dans les ADR \\
 Tests & \texttt{manage.py test} et \texttt{coverage} disponibles &
   Exiger $\ge 80\%$ de couverture au Sprint 2 \\
 Documentation & Spécification de conception et plan d'implémentation
@@ -153,13 +147,13 @@ Documentation & Spécification de conception et plan d'implémentation
 Six décisions structurantes ont été consignées dans \texttt{docs/adr/} selon un format
 uniforme : contexte, décision, conséquences, alternatives écartées.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.11} L{0.36} Y@{}}
 \toprule
 \textbf{ADR} & \textbf{Décision} & \textbf{Justification courte} \\
 \midrule
 ADR-001 & Django + PostgreSQL, application unique & Rapidité, administration et
   rôles intégrés, déploiement simple pour quelques milliers d'étudiants. \\
-ADR-002 & OAuth Google $\texttt{@estin.dz}$ uniquement & Conformité institutionnelle ;
+ADR-002 & OAuth Google \estinmail uniquement & Conformité institutionnelle ;
   aucun compte auto-créé, admin créé par l'administration. \\
 ADR-003 & Lecteur sans logique métier (\texttt{POST /api/scan/}) &
   Le serveur décide de la séance, du retard et du doublon ; l'horloge du serveur fait foi. \\
@@ -178,7 +172,7 @@ La charte fixe les règles communes à tous les points d'entrée :
 \begin{itemize}
   \item \textbf{Format} : JSON UTF-8 ; dates ISO 8601 ; ressources au pluriel en
         \texttt{kebab-case} ; pagination par curseur sur les collections.
-  \item \textbf{Authentification} : session OAuth $\texttt{@estin.dz}$ pour l'UI ;
+  \item \textbf{Authentification} : session OAuth \estinmail pour l'UI ;
         en-tête \texttt{X-Reader-Token} pour les lecteurs ; CSRF sur les écritures.
   \item \textbf{Codes} : \texttt{200} lecture, \texttt{201} création, \texttt{204}
         suppression, \texttt{400} requête mal formée, \texttt{401} identité absente,
@@ -196,7 +190,7 @@ La charte fixe les règles communes à tous les points d'entrée :
 \end{exemple}
 
 \subsection{Modèle de données commun}
-Les entités du socle M1 sont stabilisées autour des relations suivantes :
+Les entités du socle sont stabilisées autour des relations suivantes :
 \texttt{Utilisateur} (rôle : étudiant / enseignant / administrateur),
 \texttt{CarteRFID} (UID, propriétaire, active), \texttt{Groupe},
 \texttt{Enseignant}, \texttt{Matière}, \texttt{Salle}, \texttt{Lecteur} (jeton, salle),
@@ -207,7 +201,7 @@ Les entités du socle M1 sont stabilisées autour des relations suivantes :
 \texttt{Historique}, \texttt{Parametre} et \texttt{Notification}.
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.22} L{0.14} Y@{}}
 \toprule
 \textbf{Invariant} & \textbf{Portée} & \textbf{Règle} \\
 \midrule
@@ -224,7 +218,7 @@ Immutabilité de l'audit & \texttt{Historique} & Ajout seul, jamais d'écrasemen
 Le design system ESTIN fige la grammaire visuelle utilisée par les maquettes puis par
 l'interface :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.14} L{0.36} Y@{}}
 \toprule
 \textbf{Jeton} & \textbf{Valeur} & \textbf{Usage} \\
 \midrule
@@ -241,10 +235,11 @@ filtrables, badges de statut, formulaires avec validation inline, modales de con
 Cibles d'accessibilité : contraste WCAG AA, navigation clavier complète, libellés
 explicites, mode sombre documenté.
 
+\needspace{14\baselineskip}
 \section{Livrables Métier}
 \subsection{Brainstorming}
 L'atelier de cadrage a réuni le Product Owner, le Scrum Master et les représentants
-des équipes métier autour de trois questions : quels processus/manuels remplacer,
+des équipes métier autour de trois questions : quels processus manuels remplacer,
 quelles données fiabiliser, quelles alertes rendre actionnables. Synthèse :
 \begin{itemize}
   \item Supprimer les feuilles de présence papier et les doubles saisies.
@@ -255,8 +250,8 @@ quelles données fiabiliser, quelles alertes rendre actionnables. Synthèse :
 \end{itemize}
 
 \subsection{Carte fonctionnelle}
-La carte fonctionnelle du module M1 s'organise en cinq domaines :
-\textbf{(1) Authentification \& comptes} (connexion $\texttt{@estin.dz}$, rôles),
+La carte fonctionnelle de la solution s'organise en cinq domaines :
+\textbf{(1) Authentification \& comptes} (connexion \estinmail, rôles),
 \textbf{(2) Données pédagogiques} (promos, groupes, matières, emploi du temps, salles,
 lecteurs, cartes), \textbf{(3) Pointage RFID} (ouverture de séance, badges étudiants,
 clôture, simulation), \textbf{(4) Assiduité \& justifications} (absences, alertes,
@@ -264,7 +259,7 @@ dépôt et traitement des justificatifs), \textbf{(5) Pilotage \& rapports} (tab
 bord, volume horaire, exports PDF/Excel, paramètres).
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.19} L{0.13} Y@{}}
 \toprule
 \textbf{Acteur} & \textbf{Domaines} & \textbf{Actions clés} \\
 \midrule
@@ -282,11 +277,11 @@ Douze user stories de premier niveau ont été identifiées ; elles seront déta
 critères d'acceptation au Sprint 2.
 \begin{center}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X >{\small\sffamily}r@{}}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l Y >{\small\sffamily}r@{}}
 \toprule
 \textbf{ID} & \textbf{Acteur} & \textbf{User story} & \textbf{Points} \\
 \midrule
-US-01 & Étudiant & Se connecter avec son compte $\texttt{@estin.dz}$ & 2 \\
+US-01 & Étudiant & Se connecter avec son compte \estinmail & 2 \\
 US-02 & Enseignant & Ouvrir une séance par badge dans la salle prévue & 3 \\
 US-03 & Étudiant & Badger pour enregistrer sa présence à la séance & 3 \\
 US-04 & Enseignant & Clôturer la séance et générer les absences & 2 \\
@@ -304,16 +299,16 @@ US-12 & Admin & Exporter les rapports d'assiduité en PDF et Excel & 3 \\
 
 \section{Planification et jalons}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.13} L{0.17} Y@{}}
 \toprule
 \textbf{Période} & \textbf{Jalon} & \textbf{Livrables / Acteurs} \\
 \midrule
 17--19 nov. & Cadrage initial &
-  Dépôt GitHub, accès $\texttt{@estin.dz}$, atelier brainstorming (PO, SM, équipe). \\
+  Dépôt GitHub, accès \estinmail, atelier brainstorming (PO, SM, équipe). \\
 20--23 nov. & Socle technique &
   État des lieux du code, ADR-001 à ADR-006, charte d'API (Backend). \\
 24--27 nov. & Modèle \& identité &
-  Modèle de données commun (Backend), design system (Design), carte fonctionnelle (PO). \\
+  Modèle de données commun (Backend), design system (Front/Design), carte fonctionnelle (PO). \\
 28--30 nov. & Consolidation &
   Liste US-01 à US-12, revue de sprint, rédaction du rapport, préparation Sprint 2 (SM). \\
 \bottomrule
@@ -321,34 +316,34 @@ US-12 & Admin & Exporter les rapports d'assiduité en PDF et Excel & 3 \\
 \end{center}
 
 \section{Matrice de responsabilités (RACI)}
-A = accountable (responsable final), R = realisation, C = consulté, I = informé.
+A = accountable (responsable final), R = réalisation, C = consulté, I = informé.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l c c c c c@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\small\sffamily}X c c c c@{}}
 \toprule
-\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front} & \textbf{Design} \\
+\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front/Design} \\
 \midrule
-Dépôt GitHub \& accès $\texttt{@estin.dz}$ & A & I & R & C & I \\
-État des lieux du code & I & C & A/R & C & I \\
-ADR \& charte d'API & I & C & A/R & C & I \\
-Modèle de données commun & I & C & A/R & C & I \\
-Design system & I & C & C & C & A/R \\
-Brainstorming \& carte fonctionnelle & R & A/R & C & C & C \\
-Première liste de user stories & C & A/R & C & C & I \\
-Rapport de sprint \& rituels & A/R & C & I & I & I \\
+Dépôt GitHub \& accès \estinmail & A & I & R & C \\
+État des lieux du code & I & C & A/R & C \\
+ADR \& charte d'API & I & C & A/R & C \\
+Modèle de données commun & I & C & A/R & C \\
+Design system & I & C & C & A/R \\
+Brainstorming \& carte fonctionnelle & R & A/R & C & C \\
+Première liste de user stories & C & A/R & C & C \\
+Rapport de sprint \& rituels & A/R & C & I & I \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Critères de sortie et indicateurs}
 \begin{enumerate}
-  \item Tous les livrables du tableau RACI sont versionnés dans le dépôt et relisés.
+  \item Tous les livrables du tableau RACI sont versionnés dans le dépôt et relus.
   \item Les 6 ADR sont approuvés et référencés depuis le \texttt{README.md}.
   \item Le modèle de données et la charte d'API couvrent l'ensemble des US-01 à US-12.
   \item Les jalons, étiquettes et modèles d'issues GitHub sont opérationnels.
   \item La revue de sprint valide la carte fonctionnelle et la liste de user stories.
 \end{enumerate}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.34} L{0.12} Y@{}}
 \toprule
 \textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat Sprint 1} \\
 \midrule
@@ -364,9 +359,9 @@ Issues planifiées sur les 3 jalons & $\ge 18$ & 22 \\
 \begin{alerte}[Risques suivis]
   \begin{itemize}
     \item \textbf{Accès OAuth / domaine} : vérifier la configuration Google Cloud et
-          l'écosystème \texttt{@estin.dz} avant le Sprint 2 (Responsable : Backend).
-    \item \textbf{Composition de l'équipe GitHub} : inviter les comptes de Youssef Rahal
-          et Nasserdine Benyahia et confirmer leurs identifiants (Responsable : Scrum Master).
+          l'écosystème \estinmail avant le Sprint 2 (Responsable : Backend).
+    \item \textbf{Composition de l'équipe GitHub} : inviter le compte de Youssef Rahal
+          et confirmer son identifiant (Responsable : Scrum Master).
     \item \textbf{Interprétation du seuil d'absences} : règle arbitrée (ADR-005), à
           confirmer formellement en revue métier (Responsable : Product Owner).
   \end{itemize}
