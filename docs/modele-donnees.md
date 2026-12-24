@@ -38,8 +38,9 @@ opérationnel ; les `Scan` conservent les tentatives de pointage, y compris les 
    afin de conserver l'historique associé (ADR-006) ; cette règle n'est pas garantie par les
    relations de base de données.
 7. **Seuil d'alerte** : toutes les absences, justifiées ou non, comptent. `AlertSent` garantit
-   une seule alerte par étudiant et matière ; une justification acceptée ne remet pas le
-   compteur à zéro (ADR-005).
+   une seule alerte par franchissement pour un étudiant et une matière ; elle est réarmée si
+   le compteur repasse sous le seuil. Une justification acceptée ne remet pas le compteur à
+   zéro (ADR-005).
 
 ## Délais et seuils par défaut
 Les quatre paramètres entiers ci-dessous sont modifiables dans *Paramètres*. En l'absence
