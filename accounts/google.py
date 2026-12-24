@@ -5,6 +5,7 @@ import) and the Google e-mail must match the account's e-mail.
 """
 from __future__ import annotations
 
+import logging
 from urllib.parse import urlencode
 
 from allauth.account.adapter import DefaultAccountAdapter
@@ -21,11 +22,12 @@ from .models import User
 LOGIN_ERRORS = {
     "domaine": "Utilisez votre adresse Google @{domain}.",
     "non_verifie": "Votre adresse Google n'est pas vérifiée.",
-    "inconnu": "Aucun compte n'est associé à cette adresse. Contactez l'administration.",
-    "desactive": "Ce compte est désactivé. Contactez l'administration.",
+    "compte": "Connexion impossible. Contactez l'administration.",
     "google": "La connexion Google a échoué. Réessayez.",
     "annule": "Connexion Google annulée.",
 }
+
+logger = logging.getLogger(__name__)
 
 
 def login_error_message(code: str) -> str | None:
@@ -57,9 +59,11 @@ class EstinSocialAccountAdapter(DefaultSocialAccountAdapter):
         else:
             user = User.objects.filter(email__iexact=email).first()
             if user is None:
-                raise _refuse("inconnu")
+                logger.warning("Google sign-in refused: unknown pre-created account")
+                raise _refuse("compte")
         if not user.is_active:
-            raise _refuse("desactive")
+            logger.warning("Google sign-in refused: inactive account")
+            raise _refuse("compte")
         if not sociallogin.is_existing:
             sociallogin.connect(request, user)
             audit(user, "google_linked", f"user:{user.pk}", "", email)
