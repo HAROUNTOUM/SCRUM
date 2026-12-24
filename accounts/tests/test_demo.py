@@ -84,3 +84,12 @@ class SeedLeavesRealDataAloneTests(TestCase):
         Promo.objects.create(name="Vraie promo", order=1)
         call_command("seed_demo", if_empty=True, stdout=StringIO())
         self.assertFalse(User.objects.filter(username="demo_admin").exists())
+
+
+class EntryGateTests(TestCase):
+    def test_sign_in_page_asks_before_playing_sound(self):
+        page = self.client.get(reverse("login"))
+        self.assertContains(page, 'class="entry-gate"')
+        self.assertContains(page, 'value="sound"')
+        self.assertContains(page, 'value="silent"')
+        self.assertNotContains(page, "autoplay")

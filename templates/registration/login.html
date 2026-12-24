@@ -10,6 +10,18 @@
     <source src="{% static 'video/campus.mp4' %}" type="video/mp4">
   </video>
 </div>
+<audio class="anthem" preload="metadata" src="{% static 'audio/hymne.mp3' %}"></audio>
+<dialog class="entry-gate" aria-labelledby="entry-title" aria-describedby="entry-text">
+  <img src="{% static 'img/estin-logo-light.png' %}" alt="ESTIN" width="154" height="56">
+  <h2 id="entry-title">Bienvenue</h2>
+  <p id="entry-text">Autorisez-vous le son ? L'hymne national accompagne l'ouverture du site.</p>
+  <form method="dialog">
+    <button class="entry-yes" value="sound" autofocus>Autoriser le son et entrer</button>
+    <button class="entry-no" value="silent">Entrer sans le son</button>
+  </form>
+</dialog>
+{# Not deferred: the question must be on screen before the page itself is painted. #}
+<script src="{% static 'js/anthem.js' %}"></script>
 {% endblock %}
 {% block content %}
 <div class="login-shell">
@@ -27,9 +39,8 @@
     </ul>
     <div class="campus-controls">
       <button class="campus-toggle" type="button" data-control="video" hidden>Mettre la vidéo en pause</button>
-      <button class="campus-toggle" type="button" data-control="anthem" hidden>Écouter l'hymne national</button>
+      <button class="campus-toggle is-anthem" type="button" data-control="anthem" hidden>Écouter l'hymne national</button>
     </div>
-    <audio class="anthem" preload="none" src="{% static 'audio/hymne.mp3' %}"></audio>
   </div>
 
   <div class="auth">
