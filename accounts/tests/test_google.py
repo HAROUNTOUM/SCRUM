@@ -56,13 +56,19 @@ class GoogleAdapterTests(TestCase):
         self.assertIn("erreur=non_verifie", self.refused(_login("etu.test@estin.dz", verified=False)))
         self.assertIn("erreur=non_verifie", self.refused(_login("etu.test@estin.dz", verified="true")))
 
-    def test_unknown_address_is_refused_no_account_created(self):
-        self.assertIn("erreur=inconnu", self.refused(_login("nobody@estin.dz")))
+    def test_unknown_address_is_generically_refused_and_logged_without_account_creation(self):
+        with self.assertLogs("accounts.google", level="WARNING") as logs:
+            location = self.refused(_login("nobody@estin.dz"))
+        self.assertIn("erreur=compte", location)
+        self.assertIn("unknown pre-created account", logs.output[0])
         self.assertFalse(User.objects.filter(email="nobody@estin.dz").exists())
 
-    def test_deactivated_account_is_refused(self):
+    def test_deactivated_account_has_same_generic_refusal_and_is_logged(self):
         User.objects.filter(pk=self.student.pk).update(is_active=False)
-        self.assertIn("erreur=desactive", self.refused(_login("etu.test@estin.dz")))
+        with self.assertLogs("accounts.google", level="WARNING") as logs:
+            location = self.refused(_login("etu.test@estin.dz"))
+        self.assertIn("erreur=compte", location)
+        self.assertIn("inactive account", logs.output[0])
 
     def test_signup_is_always_closed(self):
         self.assertFalse(self.adapter.is_open_for_signup(_request(), _login("x@estin.dz")))
@@ -81,7 +87,7 @@ class LoginPageTests(TestCase):
         self.assertContains(self.client.get(reverse("login")), "pas encore configurée")
 
     def test_error_codes_are_shown_in_french_and_unknown_codes_ignored(self):
-        self.assertContains(self.client.get(reverse("login") + "?erreur=inconnu"), "Aucun compte")
+        self.assertContains(self.client.get(reverse("login") + "?erreur=compte"), "Connexion impossible")
         self.assertNotContains(self.client.get(reverse("login") + "?erreur=<script>"), "<script>")
 
     def test_allauth_pages_redirect_to_ours(self):

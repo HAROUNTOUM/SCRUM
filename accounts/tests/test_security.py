@@ -41,12 +41,27 @@ class LoginThrottleTests(TestCase):
 
 
 class AdminHardeningTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     def test_staff_who_is_not_superuser_cannot_edit_users_or_roles(self):
         staff = make_user("staffer", "admin", is_staff=True)
         self.client.force_login(staff)
         user = make_user("target", "student")
         self.assertEqual(self.client.get(reverse("admin:accounts_user_change", args=[user.pk])).status_code, 403)
         self.assertEqual(self.client.post(reverse("admin:accounts_user_add"), {"username": "x"}).status_code, 403)
+
+    def test_admin_rescue_login_blocks_after_five_failed_attempts(self):
+        from accounts.models import User
+
+        User.objects.create_superuser("root", "root@estin.dz", "root-pass-123")
+        for _ in range(throttle.MAX_ATTEMPTS):
+            self.client.post(reverse("admin_password_login"), {"username": "root", "password": "wrong"})
+        response = self.client.post(
+            reverse("admin_password_login"), {"username": "root", "password": "root-pass-123"}
+        )
+        self.assertContains(response, "Trop de tentatives")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
 
 class PasswordLoginSwitchTests(TestCase):
