@@ -745,7 +745,7 @@ select, input[type=text], input[type=password], input[type=email], input[type=nu
   line-height: 1.2;
 }
 select option { background: var(--surface); color: var(--ink); }
-input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+input::placeholder, textarea::placeholder { color: var(--ink-soft); }
 input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--brand) 40%, var(--rule)); }
 input:focus, select:focus, textarea:focus {
   outline: none;
