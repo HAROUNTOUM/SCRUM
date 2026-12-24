@@ -31,7 +31,8 @@ mode clair et mode sombre documentés.
 ## Accessibilité et responsive
 - Contraste WCAG AA : au moins 4,5:1 pour le texte courant et 3:1 pour le grand texte
   et les composants d’interface. Les couleurs de texte principales, secondaires,
-  d’accent et de statut sont choisies pour respecter ces seuils sur leurs fonds de thème.
+  d’accent et de statut sont choisies pour respecter ces seuils sur leurs fonds de thème ;
+  les contrôles de formulaire ont une bordure dédiée pour rester distincts de leur fond.
 - Navigation clavier complète, lien d’évitement vers le contenu, libellés explicites
   et indicateur `:focus-visible` toujours perceptible ; respecter `prefers-reduced-motion`.
 - Le thème sombre reprend les mêmes rôles de couleur avec des valeurs adaptées ; le

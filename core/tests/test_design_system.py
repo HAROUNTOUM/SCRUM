@@ -21,15 +21,24 @@ class DesignSystemTests(SimpleTestCase):
         css_path = Path(__file__).resolve().parents[2] / "static" / "css" / "app.css"
         cls.css = css_path.read_text()
 
-    def test_placeholder_text_meets_wcag_aa_in_both_themes(self):
+    def test_form_text_and_boundaries_meet_wcag_contrast_in_both_themes(self):
         self.assertRegex(
             self.css,
             r"input::placeholder,\s*textarea::placeholder\s*\{\s*color:\s*var\(--ink-soft\);\s*\}",
         )
 
+        self.assertIsNotNone(
+            re.search(
+                r"input\[type=text\].*?\{\s*width:\s*100%;.*?border:\s*1px solid var\(--control-border\);",
+                self.css,
+                re.S,
+            )
+        )
         for selector in (r":root", r'\[data-theme="dark"\]'):
             with self.subTest(theme=selector):
                 block = re.search(rf"{selector}\s*\{{([^{{}}]*)\}}", self.css).group(1)
                 ink = re.search(r"--ink-soft:\s*(#[0-9a-fA-F]{6})", block).group(1)
                 surface = re.search(r"--surface:\s*(#[0-9a-fA-F]{6})", block).group(1)
+                control_border = re.search(r"--control-border:\s*(#[0-9a-fA-F]{6})", block).group(1)
                 self.assertGreaterEqual(contrast_ratio(ink, surface), 4.5)
+                self.assertGreaterEqual(contrast_ratio(control_border, surface), 3)
