@@ -27,7 +27,8 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 
 **Documentation d'architecture** : [ADR](docs/adr/),
 [charte d'API](docs/charte-api.md), [modèle de données](docs/modele-donnees.md),
-[design system](docs/design-system.md), [gabarit de module](docs/gabarit-module.md).
+[design system](docs/design-system.md), [gabarit de module](docs/gabarit-module.md),
+[carte fonctionnelle M1](docs/carte-fonctionnelle-m1.md).
 
 **Organisation GitHub** : 3 jalons (un par sprint), étiquettes `sprint/1..3`,
 `axe/architecture`, `axe/metier`, `role/*`, `type/*`, modèles d'issues et de Pull Request,
