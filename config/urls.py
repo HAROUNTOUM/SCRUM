@@ -27,6 +27,7 @@ urlpatterns = [
     path("gestion/donnees/", include("donnees.urls")),
     path("gestion/parametres/", donnees_views.parametres, name="parametres"),
     path("api/", include("attendance.api_urls")),
+    path("api/v1/", include("mobile_api.urls")),
     path("etudiant/", include("justifications.student_urls")),
     path("enseignant/", include("attendance.teacher_urls")),
     path("gestion/", include("reports.urls")),

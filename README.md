@@ -75,6 +75,11 @@ connexion ne crée jamais de compte. Un compte désactivé est refusé.
 Secours : le super-administrateur garde une connexion par mot de passe sur `/admin/` (limitée en tentatives).
 Créez-le avec `python manage.py createsuperuser`.
 
+## API mobile
+
+L'application Android utilise `/api/v1/` (contrat dans `docs/charte-api.md`, choix dans `docs/adr/ADR-007.md`).
+Elle se connecte avec Google ou, si `DJANGO_DEMO_ACCESS=1`, avec les comptes de démonstration.
+
 ## Gestion des données
 
 Menu **Données** : promos → sections (facultatives) → groupes, matières, emploi du temps, étudiants,

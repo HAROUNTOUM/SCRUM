@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "justifications",
     "reports",
     "donnees",
+    "mobile_api",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",

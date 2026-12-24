@@ -27,13 +27,18 @@ def demo_roles() -> list[dict[str, str]]:
     ]
 
 
+def find_demo_user(role: str) -> User | None:
+    """The seeded account of a role, or None. Superusers can never be reached this way."""
+    if not settings.DEMO_ACCESS or role not in DEMO_ACCOUNTS:
+        return None
+    username, _ = DEMO_ACCOUNTS[role]
+    return User.objects.filter(username=username, role=role, is_active=True, is_superuser=False, is_staff=False).first()
+
+
 @require_POST
 def demo_login(request: HttpRequest, role: str) -> HttpResponse:
-    """Open a session on the demo account of a role. Superusers can never be reached this way."""
-    if not settings.DEMO_ACCESS or role not in DEMO_ACCOUNTS:
-        raise Http404
-    username, _ = DEMO_ACCOUNTS[role]
-    user = User.objects.filter(username=username, role=role, is_active=True, is_superuser=False, is_staff=False).first()
+    """Open a session on the demo account of a role."""
+    user = find_demo_user(role)
     if user is None:
         raise Http404
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
