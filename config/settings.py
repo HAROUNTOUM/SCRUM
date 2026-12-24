@@ -90,6 +90,9 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 # Username/password sign-in is for local development only (no Google credentials on a laptop).
 PASSWORD_LOGIN_ENABLED = os.environ.get("DJANGO_PASSWORD_LOGIN", "1" if DEBUG else "0") == "1"
 
+# One-click sign-in on simulated accounts (accounts/demo.py). Showcase servers only: never with real data.
+DEMO_ACCESS = os.environ.get("DJANGO_DEMO_ACCESS", "0") == "1"
+
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",  # superuser rescue access to /admin/ (+ dev login)
     "allauth.account.auth_backends.AuthenticationBackend",

@@ -1,0 +1,84 @@
+/* Sign-in page: aerial view of the campus under a navy veil, same look in both themes. */
+.campus-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #102b50;
+}
+.campus-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+.campus-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(9, 24, 47, 0.86) 0%, rgba(9, 24, 47, 0.7) 45%, rgba(9, 24, 47, 0.38) 100%),
+    linear-gradient(0deg, rgba(9, 24, 47, 0.6), transparent 40%);
+}
+[data-theme="dark"] .campus-backdrop::after {
+  background:
+    linear-gradient(90deg, rgba(5, 12, 24, 0.9) 0%, rgba(5, 12, 24, 0.78) 45%, rgba(5, 12, 24, 0.58) 100%),
+    linear-gradient(0deg, rgba(5, 12, 24, 0.7), transparent 40%);
+}
+.login-page::after { display: none; }
+
+/* Text sitting directly on the video is light in both themes. */
+.login-page .login-hero .hero-logo img.logo-on-light { display: none; }
+.login-page .login-hero .hero-logo img.logo-on-dark { display: block; }
+.login-page .login-hero h2,
+[data-theme="dark"] .login-page .login-hero h2 { background: none; color: #fff; }
+.login-page .login-hero h2 em,
+[data-theme="dark"] .login-page .login-hero h2 em { background: none; color: #ff9d95; }
+.login-page .login-hero p { color: #dbe5f1; }
+.login-page .login-features li { color: #fff; }
+
+.campus-toggle {
+  margin-top: 1.6rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(9, 24, 47, 0.5);
+  color: #fff;
+  font: 500 0.8rem/1.4 var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+}
+.campus-toggle:hover { background: rgba(9, 24, 47, 0.85); border-color: #fff; }
+.campus-toggle:focus-visible { outline-color: #fff; }
+
+.login-page .site-footer { background: var(--surface); }
+
+/* Demo access */
+.demo-access {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.demo-access h2 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.demo-access ul { display: grid; gap: 0.5rem; margin: 0.85rem 0 0; padding: 0; list-style: none; }
+.demo-access form { margin: 0; }
+.demo-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  width: 100%;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+.demo-role span { color: var(--ink-soft); font-size: 0.82rem; }
+.demo-role:hover { border-color: var(--brand); background: var(--brand-soft); transform: translateX(3px); }
+.demo-role:active { transform: none; }

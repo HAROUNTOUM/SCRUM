@@ -50,6 +50,14 @@ Ouvrir http://127.0.0.1:8000/. En développement, la page de connexion propose a
 `etu1`…`etu12`, mot de passe `demo-pass-123` (modifiable avec `seed_demo --password`).
 **Ne jamais utiliser ces comptes en production.**
 
+### Démonstration en un clic
+
+`DJANGO_DEMO_ACCESS=1` ajoute sur la page de connexion un bouton par rôle (administrateur, enseignant, étudiant)
+qui ouvre une session **sans mot de passe** sur des comptes simulés. Au démarrage, le conteneur remplit la base
+avec `seed_demo --if-empty` ; une base qui contient déjà des données n'est jamais modifiée.
+L'administrateur de démonstration n'est pas super-administrateur et n'a pas accès à `/admin/`.
+**À désactiver avant de saisir de vraies données** : n'importe quel visiteur peut entrer.
+
 ## Connexion Google (@estin.dz)
 
 Tout le monde se connecte avec Google. Seules les adresses **vérifiées @estin.dz** sont acceptées, et seulement
@@ -151,6 +159,7 @@ POST /api/scan/    en-tête X-Reader-Token: <jeton>    corps JSON {"uid": "04A1B
 | `DJANGO_DEBUG` | `1` en développement uniquement ; **`0` par défaut** (sûr) |
 | `DJANGO_SECRET_KEY` | obligatoire hors développement (longue chaîne aléatoire) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ALLOWED_DOMAIN` | connexion Google (domaine `estin.dz` par défaut) |
+| `DJANGO_DEMO_ACCESS` | `1` pour l'accès de démonstration sans mot de passe (désactivé par défaut) |
 | `DJANGO_PASSWORD_LOGIN` | `1` pour autoriser la connexion par mot de passe (par défaut : seulement en développement) |
 | `DJANGO_BEHIND_PROXY`, `DJANGO_SSL_REDIRECT` | `1` si TLS est terminé par un reverse proxy ; redirection HTTPS (activée par défaut) |
 | `DJANGO_ALLOWED_HOSTS` | hôtes autorisés, séparés par des virgules |

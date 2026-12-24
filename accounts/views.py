@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 
 from . import throttle
+from .demo import demo_roles
 from .google import login_error_message
 
 
@@ -51,6 +52,7 @@ class ThrottledLoginView(_ThrottleMixin, auth_views.LoginView):
         context.update({
             "google_ready": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
             "google_domain": settings.GOOGLE_ALLOWED_DOMAIN,
+            "demo_roles": demo_roles(),
             "password_login": settings.PASSWORD_LOGIN_ENABLED,
             "login_error": login_error_message(self.request.GET.get("erreur", "")),
         })

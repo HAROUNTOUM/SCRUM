@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 {% load socialaccount static %}
 {% block title %}Connexion{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/login.css' %}">{% endblock %}
+{% block body_attrs %} class="login-page"{% endblock %}
+{% block scripts %}<script src="{% static 'js/login.js' %}" defer></script>{% endblock %}
+{% block backdrop %}
+<div class="campus-backdrop" aria-hidden="true">
+  <video class="campus-video" muted loop playsinline preload="none" tabindex="-1" width="720" height="720" poster="{% static 'img/campus.jpg' %}">
+    <source src="{% static 'video/campus.mp4' %}" type="video/mp4">
+  </video>
+</div>
+{% endblock %}
 {% block content %}
 <div class="login-shell">
   <div class="login-hero">
@@ -15,6 +25,7 @@
       <li>Absences et justificatifs déposés en ligne</li>
       <li>Alertes automatiques et volume horaire des enseignants</li>
     </ul>
+    <button class="campus-toggle" type="button" hidden>Mettre la vidéo en pause</button>
   </div>
 
   <div class="auth">
@@ -37,6 +48,20 @@
       Se connecter avec Google
     </button>
     <p class="google-note">La connexion Google n'est pas encore configurée sur ce serveur (variables <span class="mono">GOOGLE_CLIENT_ID</span> et <span class="mono">GOOGLE_CLIENT_SECRET</span>). Ajoutez-les pour activer ce bouton — aucun autre changement n'est nécessaire.</p>
+    {% endif %}
+
+    {% if demo_roles %}
+    <section class="demo-access" aria-labelledby="demo-title">
+      <h2 id="demo-title">Essayer la démonstration</h2>
+      <p class="muted">Données entièrement simulées, sans mot de passe. Entrer en tant que :</p>
+      <ul>
+        {% for demo in demo_roles %}
+        <li><form method="post" action="{% url 'demo_login' demo.role %}">{% csrf_token %}
+          <button class="demo-role" type="submit"><strong>{{ demo.label }}</strong><span>{{ demo.hint }}</span></button>
+        </form></li>
+        {% endfor %}
+      </ul>
+    </section>
     {% endif %}
 
     {% if password_login %}
