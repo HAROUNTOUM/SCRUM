@@ -25,7 +25,11 @@
       <li>Absences et justificatifs déposés en ligne</li>
       <li>Alertes automatiques et volume horaire des enseignants</li>
     </ul>
-    <button class="campus-toggle" type="button" hidden>Mettre la vidéo en pause</button>
+    <div class="campus-controls">
+      <button class="campus-toggle" type="button" data-control="video" hidden>Mettre la vidéo en pause</button>
+      <button class="campus-toggle" type="button" data-control="anthem" hidden>Écouter l'hymne national</button>
+    </div>
+    <audio class="anthem" preload="none" src="{% static 'audio/hymne.mp3' %}"></audio>
   </div>
 
   <div class="auth">

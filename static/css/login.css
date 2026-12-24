@@ -37,8 +37,8 @@
 .login-page .login-hero p { color: #dbe5f1; }
 .login-page .login-features li { color: #fff; }
 
+.campus-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
 .campus-toggle {
-  margin-top: 1.6rem;
   padding: 0.45rem 0.95rem;
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 999px;
