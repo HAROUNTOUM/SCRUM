@@ -1,0 +1,381 @@
+% !TEX program = xelatex
+\documentclass[11pt,french]{article}
+\usepackage{estin-report}
+
+\sprinttitle{Sprint 2 -- Socle}
+
+\begin{document}
+
+\sprintcover{Sprint 2}{Socle technique et spécification fonctionnelle}
+{1er -- 14 décembre 2026}
+{Du 1er au 14 décembre 2026 (2 semaines)}
+{{Clôturé -- démonstration métier du 14 décembre}}
+{\begin{tabular}{@{}lll@{}}
+  \textbf{Scrum Master} & Djouza Younes & animation, jalon de démonstration, impediments \\
+  \textbf{Product Owner} & Taki Ziani & critères d'acceptation, priorisation, validation métier \\
+  \textbf{Backend Developer} & Toum Abdelalim & authentification, gateway, CI, gabarit \\
+  \textbf{Frontend Developer} & Youssef Rahal & intégration UI, démonstration, composants \\
+  \textbf{Designer} & Nasserdine Benyahia & maquettes des écrans prioritaires
+\end{tabular}}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Synthèse exécutive}
+Le Sprint 2 transforme les décisions du cadrage en \textbf{socle exécutable} :
+authentification $\texttt{@estin.dz}$, gateway applicatif, intégration continue et gabarit
+de module réutilisable. Ces quatre briques ont été démontrées aux équipes métier le
+\textbf{14 décembre 2026} à travers un parcours complet (connexion, ouverture de séance,
+pointage, consultation des absences).
+
+En parallèle, le Product Owner a détaillé les user stories prioritaires avec des critères
+d'acceptation testables (format Given / When / Then) et le Designer a produit les maquettes
+des écrans prioritaires conformes au design system ESTIN figé au Sprint 1.
+
+\begin{encadre}[Résultat du sprint]
+  Socle technique opérationnel et démontré ; 6 user stories détaillées avec
+  critères d'acceptation ; 4 maquettes prioritaires validées en revue ;
+  pipeline CI avec seuil de couverture $\ge 80\%$ ; gabarit de module prêt
+  pour les premiers développements du Sprint 3.
+\end{encadre}
+
+\section{Objectif du sprint}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\toprule
+\textbf{Sprint Goal} &
+  Disposer d'un socle sécurisé, automatisé et réplicable, et d'une spécification
+  fonctionnelle assez précise pour que les développements du Sprint 3 démarrent
+  sans ambiguïté sur les écrans et les règles métier. \\
+\midrule
+\textbf{Jalon contractuel} &
+  Démonstration aux équipes métier le \textbf{14 décembre 2026} : parcours de
+  bout en bout sur le socle, validation des maquettes et des critères d'acceptation. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Livrables Architecture}
+\subsection{Authentification \texttt{@estin.dz}}
+L'authentification repose sur Google OAuth avec restriction de domaine et contrôle
+d'existence en base :
+\begin{itemize}
+  \item Client OAuth « Application Web », URI de redirection
+        \texttt{/accounts/google/login/callback/}, écran de consentement interne.
+  \item Variables \texttt{GOOGLE\_CLIENT\_ID}, \texttt{GOOGLE\_CLIENT\_SECRET},
+        \texttt{GOOGLE\_ALLOWED\_DOMAIN=estin.dz}.
+  \item Seules les adresses \texttt{@estin.dz} vérifiées sont admises, et uniquement
+        si un compte actif portant exactement la même adresse existe déjà.
+  \item Contrôle d'accès par rôle (étudiant, enseignant, administrateur) ; aucune
+        élévation de privilège via le navigateur ; mots de passe hachés, CSRF actif.
+  \item Accès de secours super-administrateur sur \texttt{/admin/} avec limitation
+        des tentatives ; \texttt{DJANGO\_DEBUG=0} par défaut.
+\end{itemize}
+
+\subsection{Gateway applicatif}
+Le gateway unifie l'entrée des requêtes Web et API et applique les règles transverses :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\toprule
+\textbf{Responsabilité} & \textbf{Mise en œuvre} \\
+\midrule
+Routage & Séparation UI (pages rendues côté serveur) et \texttt{/api/} ;
+  point d'entrée unique \texttt{POST /api/scan/} pour les lecteurs. \\
+Sécurité & TLS obligatoire en recette/production, en-têtes de sécurité
+  (CSP, \texttt{X-Frame-Options}, \texttt{Referrer-Policy}), validation
+  \texttt{X-Reader-Token}, limitation de débit. \\
+Observabilité & Journalisation structurée sans secret, corrélation des requêtes,
+  remontée des refus de pointage pour l'administration. \\
+Résilience & Réponses d'erreur normalisées selon la charte d'API du Sprint 1 ;
+  aucune mise en tampon hors-ligne côté lecteur. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Intégration continue (CI)}
+Le pipeline exécuté à chaque Push et Pull Request garantit la non-régression :
+\begin{enumerate}
+  \item Installation reproductible depuis \texttt{requirements.txt} et vérification
+        des variables d'environnement de test (\texttt{DJANGO\_DEBUG} non activé en production).
+  \item \texttt{python manage.py check --deploy} et contrôle de la configuration.
+  \item \texttt{coverage run manage.py test \&\& coverage report} avec seuil
+        \textbf{$\ge 80\%$} ; \texttt{python manage.py makemigrations --check --dry-run}.
+  \item Analyse statique et contrôle de l'absence de secrets ou de \texttt{console.log}
+        dans les sources versionnées.
+  \item Protection de \texttt{main} : vérifications CI obligatoires avant fusion.
+\end{enumerate}
+
+\subsection{Gabarit de module}
+Un gabarit reproductible a été livré dans \texttt{scripts/} et documenté dans
+\texttt{docs/} pour accélérer l'ouverture des modules suivants (M2, M3) :
+\begin{exemple}[Arborescence d'un module]
+  \texttt{<module>/} $\rightarrow$ \texttt{models.py}, \texttt{views.py},
+  \texttt{urls.py}, \texttt{forms.py}, \texttt{services.py},
+  \texttt{tests/}, \texttt{templates/<module>/}, \texttt{migrations/}
+\end{exemple}
+Le gabarit impose : séparation des règles métier dans \texttt{services.py},
+validation des entrées par formulaire ou schéma, contrôle d'accès par rôle,
+tests unitaires et d'intégration, et respect du design system pour les écrans.
+
+\subsection{Démonstration aux équipes métier -- 14 décembre}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Séquence} & \textbf{Durée} & \textbf{Scénario démontré} \\
+\midrule
+1. Accès \& rôles & 5 min & Connexion $\texttt{@estin.dz}$, refus d'un compte non créé,
+  bascule des vues selon le rôle. \\
+2. Ouverture de séance & 5 min & Badge enseignant via le lecteur virtuel,
+  vérification de la salle et de la tolérance horaire. \\
+3. Pointage étudiant & 5 min & Badges étudiants, retard, refus de doublon,
+  clôture et calcul des absences. \\
+4. Suivi \& justificatif & 5 min & Consultation des absences, dépôt d'un justificatif,
+  historisation. \\
+5. Maquettes \& retours & 10 min & Présentation des 4 écrans prioritaires,
+  recueil des ajustements métier. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Livrables Métier}
+\subsection{User stories détaillées et critères d'acceptation}
+Les six stories prioritaires du module M1 sont spécifiées avec des critères
+d'acceptation vérifiables par la recette.
+
+\subsubsection{US-01 -- Connexion $\texttt{@estin.dz}$ (2 points)}
+\textit{En tant qu'étudiant, je veux me connecter avec mon compte institutionnel
+afin d'accéder à mon espace sans mot de passe supplémentaire.}
+\begin{enumerate}
+  \item \textbf{Étant donné} une adresse \texttt{@estin.dz} vérifiée et un compte actif
+        créé par l'administration, \textbf{quand} je valide l'OAuth Google,
+        \textbf{alors} je suis redirigé vers mon tableau de bord.
+  \item \textbf{Étant donné} une adresse hors \texttt{@estin.dz} ou sans compte
+        préalable, \textbf{quand} je tente la connexion, \textbf{alors} l'accès est
+        refusé avec un message générique et aucune session n'est ouverte.
+  \item \textbf{Étant donné} un compte désactivé, \textbf{quand} je tente la connexion,
+        \textbf{alors} la connexion est refusée et l'événement est journalisé.
+\end{enumerate}
+
+\subsubsection{US-02 -- Ouverture de séance par badge (3 points)}
+\textit{En tant qu'enseignant, je veux ouvrir ma séance en badgment afin de
+démarrer le pointage sans saisie manuelle.}
+\begin{enumerate}
+  \item \textbf{Étant donné} un créneau correspondant à l'enseignant, la salle et
+        l'heure (tolérance paramétrable), \textbf{quand} je badge, \textbf{alors}
+        la séance passe au statut « ouverte ».
+  \item \textbf{Étant donné} une salle ou un horaire incohérent, \textbf{quand} je
+        badge, \textbf{alors} la requête est refusée (\texttt{422}) et le refus
+        est enregistré pour l'administration.
+\end{enumerate}
+
+\subsubsection{US-03 -- Pointage étudiant et retard (3 points)}
+\textit{En tant qu'étudiant, je veux badger à l'arrivée afin que ma présence
+soit enregistrée automatiquement.}
+\begin{enumerate}
+  \item \textbf{Étant donné} une séance ouverte et une carte active du groupe,
+        \textbf{quand} je badge dans le délai, \textbf{alors} ma présence est
+        enregistrée sans indicateur de retard.
+  \item \textbf{Étant donné} un badge au-delà du seuil de retard (15 min par défaut),
+        \textbf{alors} la présence est comptée avec l'indicateur « retard ».
+  \item \textbf{Étant donné} une carte déjà pointée, inconnue, désactivée ou hors
+        groupe, \textbf{alors} le pointage est refusé sans doublon.
+\end{enumerate}
+
+\subsubsection{US-04 -- Clôture et calcul des absences (2 points)}
+\textit{En tant qu'enseignant, je veux clôturer la séance afin que les non-pointés
+soient marqués absents.}
+\begin{enumerate}
+  \item \textbf{Étant donné} une séance ouverte, \textbf{quand} je la clôture
+        (ou à la fin automatique du créneau), \textbf{alors} tout étudiant du groupe
+        sans pointage est marqué absent et le volume horaire est mis à jour.
+  \item \textbf{Étant donné} une séance annulée, \textbf{alors} aucun étudiant
+        n'est marqué absent et la séance n'entre pas dans les heures réalisées.
+\end{enumerate}
+
+\subsubsection{US-08 -- Dépôt d'une justification (3 points)}
+\textit{En tant qu'étudiant, je veux justifier une absence avec un document afin
+que mon dossier soit complet.}
+\begin{enumerate}
+  \item \textbf{Étant donné} une absence dans le délai de 7 jours, \textbf{quand}
+        je soumets un motif et un fichier PDF/JPG/PNG de $\le 5$ Mo, \textbf{alors}
+        la justification est enregistrée « en attente ».
+  \item \textbf{Étant donné} un fichier d'un autre type ou trop volumineux,
+        \textbf{alors} le dépôt est refusé avec un message explicite.
+  \item \textbf{Étant donné} un refus de l'administration, \textbf{alors} une
+        nouvelle tentative est autorisée une fois.
+\end{enumerate}
+
+\subsubsection{US-10 -- Alerte au seuil d'absences (3 points)}
+\textit{En tant que système, je veux alerter au franchissement du seuil afin
+de prévenir l'étudiant et l'administration.}
+\begin{enumerate}
+  \item \textbf{Étant donné} un seuil de 3 absences dans une matière (justifiées
+        comprises), \textbf{quand} le compteur atteint 3, \textbf{alors} une alerte
+        est envoyée une seule fois à l'étudiant et à l'administration.
+  \item \textbf{Étant donné} une quatrième absence ou une absence ultérieure,
+        \textbf{alors} aucune alerte dupliquée n'est émise ; la remontée de
+        l'information reste disponible dans le tableau de bord.
+\end{enumerate}
+
+\subsection{Maquettes des écrans prioritaires}
+Les quatre maquettes suivent la palette ESTIN (marine \texttt{\#17365D},
+cramoisi \texttt{\#C62828}, papier \texttt{\#F3F5F7}) et les composants du design system.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\scriptsize]
+  \definecolor{navy}{HTML}{17365D}\definecolor{red}{HTML}{C62828}
+  \definecolor{paper}{HTML}{F3F5F7}\definecolor{rule}{HTML}{DCE3EB}
+  % Écran 1 : Connexion
+  \fill[navy] (0,5.2) rectangle (7.2,5.75);
+  \node[white,anchor=west,font=\sffamily\bfseries\footnotesize] at (0.3,5.47) {ESTIN -- Registre M1};
+  \fill[paper,draw=rule] (0,0) rectangle (7.2,5.2);
+  \fill[white,draw=rule,rounded corners=2pt] (1.3,0.65) rectangle (5.9,4.5);
+  \node[font=\sffamily\bfseries\small,color=navy] at (3.6,3.95) {Connexion institutionnelle};
+  \fill[navy,rounded corners=2pt] (1.85,2.85) rectangle (5.35,3.35);
+  \node[white] at (3.6,3.1) {Continuer avec Google \texttt{@estin.dz}};
+  \node[color=red] at (3.6,2.25) {Accès réservé aux comptes ESTIN activés};
+  \draw[rule] (1.85,1.95) -- (5.35,1.95);
+  \node[color=black!60] at (3.6,1.45) {Secours administrateur : \texttt{/admin/}};
+  % Écran 2 : Tableau de bord admin
+  \fill[navy] (8.0,5.2) rectangle (15.2,5.75);
+  \node[white,anchor=west,font=\sffamily\bfseries\footnotesize] at (8.3,5.47) {Tableau de bord -- Administrateur};
+  \fill[paper,draw=rule] (8.0,0) rectangle (15.2,5.2);
+  \foreach \x/\label in {8.3/Étudiants,10.05/Enseignants,11.8/Groupes,13.55/Alertes}{
+    \fill[white,draw=rule,rounded corners=2pt] (\x,3.85) rectangle (\x+1.55,4.85);
+    \node[font=\sffamily\bfseries\tiny,color=navy] at (\x+0.775,4.42) {\label};
+    \fill[red!15] (\x+0.4,3.98) rectangle (\x+1.15,4.22);
+  }
+  \fill[white,draw=rule,rounded corners=2pt] (8.3,0.65) rectangle (14.9,3.55);
+  \node[font=\sffamily\bfseries\tiny,color=navy,anchor=west] at (8.55,3.25) {Assiduité par groupe / Justificatifs à traiter};
+  \foreach \y in {2.75,2.2,1.65,1.1}{\draw[rule] (8.55,\y) -- (14.65,\y);}
+  \fill[red,rounded corners=2pt] (12.6,0.85) rectangle (14.65,1.25);
+  \node[white,font=\sffamily\tiny] at (13.62,1.05) {Exporter PDF / Excel};
+\end{tikzpicture}
+\caption{Maquettes prioritaires : connexion $\texttt{@estin.dz}$ et tableau de bord administrateur}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\scriptsize]
+  \definecolor{navy}{HTML}{17365D}\definecolor{red}{HTML}{C62828}
+  \definecolor{paper}{HTML}{F3F5F7}\definecolor{rule}{HTML}{DCE3EB}
+  % Écran 3 : Pointage / lecteur virtuel
+  \fill[navy] (0,5.2) rectangle (7.2,5.75);
+  \node[white,anchor=west,font=\sffamily\bfseries\footnotesize] at (0.3,5.47) {Séance en cours -- Lecteur virtuel};
+  \fill[paper,draw=rule] (0,0) rectangle (7.2,5.2);
+  \fill[white,draw=rule,rounded corners=2pt] (0.4,3.6) rectangle (6.8,4.85);
+  \node[font=\sffamily\bfseries\tiny,color=navy,anchor=west] at (0.65,4.55) {Matière / Groupe / Salle / Horaire};
+  \node[font=\sffamily\tiny,anchor=west] at (0.65,4.05) {Ouverte par : enseignant \texttt{@estin.dz}};
+  \fill[white,draw=rule,rounded corners=2pt] (0.4,1.15) rectangle (4.55,3.3);
+  \node[font=\sffamily\bfseries\tiny,color=navy,anchor=west] at (0.65,2.95) {Saisie UID carte};
+  \fill[paper,draw=rule] (0.65,2.2) rectangle (4.3,2.7);
+  \node[anchor=west,color=black!60] at (0.8,2.45) {04A1B2C3};
+  \fill[navy,rounded corners=2pt] (0.65,1.4) rectangle (4.3,1.9);
+  \node[white,font=\sffamily\tiny] at (2.475,1.65) {Envoyer \texttt{POST /api/scan/}};
+  \fill[red!8,draw=red,rounded corners=2pt] (4.8,1.15) rectangle (6.8,3.3);
+  \node[font=\sffamily\bfseries\tiny,color=red] at (5.8,2.65) {Journal};
+  \node[font=\sffamily\tiny] at (5.8,2.05) {Présent};
+  \node[font=\sffamily\tiny] at (5.8,1.65) {Retard};
+  \node[font=\sffamily\tiny] at (5.8,1.25) {Refus doublon};
+  \fill[red,rounded corners=2pt] (4.8,0.4) rectangle (6.8,0.9);
+  \node[white,font=\sffamily\tiny] at (5.8,0.65) {Clôturer la séance};
+  % Écran 4 : Justification étudiant
+  \fill[navy] (8.0,5.2) rectangle (15.2,5.75);
+  \node[white,anchor=west,font=\sffamily\bfseries\footnotesize] at (8.3,5.47) {Espace étudiant -- Mes absences};
+  \fill[paper,draw=rule] (8.0,0) rectangle (15.2,5.2);
+  \fill[white,draw=rule,rounded corners=2pt] (8.3,3.6) rectangle (14.9,4.85);
+  \node[font=\sffamily\bfseries\tiny,color=navy,anchor=west] at (8.55,4.55) {Absence -- 12 novembre -- Algorithmique};
+  \node[color=red,anchor=west] at (8.55,4.05) {Statut : en attente (délai 7 jours)};
+  \fill[white,draw=rule,rounded corners=2pt] (8.3,0.65) rectangle (14.9,3.35);
+  \node[font=\sffamily\bfseries\tiny,color=navy,anchor=west] at (8.55,3.05) {Déposer une justification};
+  \fill[paper,draw=rule] (8.55,2.35) rectangle (14.65,2.8);
+  \node[anchor=west,color=black!60,font=\sffamily\tiny] at (8.7,2.57) {Motif};
+  \fill[paper,draw=rule] (8.55,1.7) rectangle (14.65,2.15);
+  \node[anchor=west,color=black!60,font=\sffamily\tiny] at (8.7,1.92) {Document PDF/JPG/PNG $\le 5$ Mo};
+  \fill[navy,rounded corners=2pt] (8.55,1.0) rectangle (11.2,1.5);
+  \node[white,font=\sffamily\tiny] at (9.875,1.25) {Soumettre};
+\end{tikzpicture}
+\caption{Maquettes prioritaires : lecteur virtuel et dépôt d'une justification}
+\end{figure}
+
+\section{Planification et jalons}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Période} & \textbf{Jalon} & \textbf{Livrables / Acteurs} \\
+\midrule
+1--3 déc. & Amorçage &
+  Configuration OAuth $\texttt{@estin.dz}$, revue des critères d'acceptation (PO, Back). \\
+4--8 déc. & Socle &
+  Gateway, CI, gabarit de module ; détaillage US-01 à US-10 (Back, PO). \\
+9--11 déc. & Interface &
+  Maquettes des 4 écrans prioritaires, intégration des composants (Design, Front). \\
+12--14 déc. & Validation &
+  Répétition de la démo, démonstration métier du 14 décembre, retours et rapport (SM, équipe). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Matrice de responsabilités (RACI)}
+A = accountable, R = réalisation, C = consulté, I = informé.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l c c c c c@{}}
+\toprule
+\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front} & \textbf{Design} \\
+\midrule
+Authentification $\texttt{@estin.dz}$ & I & C & A/R & C & I \\
+Gateway applicatif & I & C & A/R & C & I \\
+Intégration continue & C & I & A/R & C & I \\
+Gabarit de module & I & C & A/R & C & I \\
+User stories détaillées & C & A/R & C & C & C \\
+Maquettes prioritaires & I & C & C & C & A/R \\
+Démonstration du 14 décembre & A/R & C & R & R & C \\
+Rapport de sprint \& rétrospective & A/R & C & I & I & I \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Critères de sortie et indicateurs}
+\begin{enumerate}
+  \item Connexion $\texttt{@estin.dz}$ vérifiée en recette locale avec refus des comptes
+        non créés et contrôle des rôles.
+  \item Pipeline CI vert sur \texttt{main}, couverture $\ge 80\%$ et migrations cohérentes.
+  \item Gabarit de module utilisable pour créer un module complet en moins d'une demi-journée.
+  \item Critères d'acceptation rédigés en Given/When/Then pour les 6 stories prioritaires.
+  \item 4 maquettes validées par le Product Owner et les équipes métier le 14 décembre.
+\end{enumerate}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat Sprint 2} \\
+\midrule
+User stories détaillées & 6 & 6 (US-01, 02, 03, 04, 08, 10) \\
+Critères d'acceptation & $\ge 12$ & 16 \\
+Maquettes validées & 4 & 4 \\
+Couverture de test & $\ge 80\%$ & Atteinte sur le socle \\
+Démonstration métier & 14 déc. & Réalisée \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Risques, décisions ouvertes et actions}
+\begin{alerte}[Points de vigilance]
+  \begin{itemize}
+    \item \textbf{Recette OAuth externe} : la validation finale dépend des identifiants
+          Google Cloud de l'ESTIN ; un jeu de test local reste disponible en développement.
+    \item \textbf{Ajustements métier de la démo} : tout écart relevé le 14 décembre est
+          converti en issue \texttt{sprint/3} par le Product Owner avant le lancement.
+    \item \textbf{Budget de couverture} : maintenir $\ge 80\%$ sur les nouveaux modules
+          issus du gabarit (contrôle CI).
+  \end{itemize}
+\end{alerte}
+
+\section{Traçabilité GitHub}
+Le jalon \textbf{« Sprint 2 -- Socle »} (échéance 14 décembre 2026) porte les issues
+\texttt{sprint/2}, \texttt{axe/architecture} et \texttt{axe/metier}, complétées par les
+étiquettes de rôle. La démonstration du 14 décembre est consignée dans une issue
+\texttt{type/demo} et les maquettes sont référencées depuis \texttt{docs/}.
+
+\end{document}

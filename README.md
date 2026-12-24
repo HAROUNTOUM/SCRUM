@@ -5,6 +5,35 @@ calcule les absences par matière, alerte au seuil, gère les justificatifs et l
 enseignants. Conception : `docs/superpowers/specs/2026-12-03-gestion-absences-design.md`.
 Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 
+## Gouvernance Scrum et rapports de sprint
+
+**Équipe**
+
+| Rôle | Membre |
+|---|---|
+| Scrum Master | Djouza Younes |
+| Product Owner | Taki Ziani |
+| Backend Developer | Toum Abdelalim |
+| Frontend Developer | Youssef Rahal |
+| Designer | Nasserdine Benyahia |
+
+**Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`)
+
+| Sprint | Période | Objectif | Rapport |
+|---|---|---|---|
+| Sprint 1 | 17 – 30 novembre 2026 | Cadrage : dépôt et accès `@estin.dz`, état des lieux, ADR, charte d'API, modèle de données, design system ; brainstorming, carte fonctionnelle, premières user stories | [`sprint1-cadrage.pdf`](rapports/sprint1-cadrage.pdf) ([`.tex`](rapports/sprint1-cadrage.tex)) |
+| Sprint 2 | 1er – 14 décembre 2026 | Socle : authentification, gateway, CI, gabarit de module ; user stories détaillées, maquettes prioritaires, démonstration métier du 14 décembre | [`sprint2-socle.pdf`](rapports/sprint2-socle.pdf) ([`.tex`](rapports/sprint2-socle.tex)) |
+| Sprint 3 | 15 – 24 décembre 2026 | Intégration : événements, notifications, génération de PDF, environnement de recette ; premiers développements sur le gabarit, maquettes validées | [`sprint3-integration.pdf`](rapports/sprint3-integration.pdf) ([`.tex`](rapports/sprint3-integration.tex)) |
+
+**Documentation d'architecture** : [ADR](docs/adr/),
+[charte d'API](docs/charte-api.md), [modèle de données](docs/modele-donnees.md),
+[design system](docs/design-system.md), [gabarit de module](docs/gabarit-module.md).
+
+**Organisation GitHub** : 3 jalons (un par sprint), étiquettes `sprint/1..3`,
+`axe/architecture`, `axe/metier`, `role/*`, `type/*`, modèles d'issues et de Pull Request,
+protection de `main` et pipeline [CI](.github/workflows/ci.yml) (tests, couverture ≥ 80 %,
+vérification des migrations et de la configuration de déploiement).
+
 ## Démarrage rapide (développement)
 
 ```bash
@@ -69,6 +98,8 @@ Tests et couverture :
 python manage.py test
 coverage run manage.py test && coverage report
 ```
+La CI (`.github/workflows/ci.yml`) rejette toute PR dont la couverture passe sous 80 %, dont les
+migrations sont divergentes ou dont `check --deploy` échoue.
 
 ## Fonctionnement
 

@@ -1,0 +1,64 @@
+name: Livrable de sprint
+description: Planifier un livrable architecture ou métier rattaché à un jalon de sprint
+title: "[Sprint X] "
+labels: ["type/livrable"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Renseigner le jalon (`sprint/1`, `sprint/2` ou `sprint/3`), l'axe
+        (`axe/architecture` ou `axe/metier`) et l'étiquette de rôle du responsable.
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint / Jalon
+      options:
+        - Sprint 1 — Cadrage (17–30 nov. 2026)
+        - Sprint 2 — Socle (1–14 déc. 2026)
+        - Sprint 3 — Intégration (15–24 déc. 2026)
+    validations:
+      required: true
+  - type: dropdown
+    id: axe
+    attributes:
+      label: Axe
+      options:
+        - Architecture
+        - Métier
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Responsable (rôle)
+      options:
+        - role/sm — Djouza Younes
+        - role/po — Taki Ziani
+        - role/backend — Toum Abdelalim
+        - role/frontend — Youssef Rahal
+        - role/design — Nasserdine Benyahia
+    validations:
+      required: true
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif du livrable
+      placeholder: Ce qui doit être produit et pourquoi
+    validations:
+      required: true
+  - type: textarea
+    id: livrables
+    attributes:
+      label: Livrables attendus
+      value: |
+        - [ ] Document / code / maquette
+        - [ ] Tests ou validation métier
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      placeholder: Conditions vérifiables en revue de sprint (Given / When / Then si story)
+    validations:
+      required: true

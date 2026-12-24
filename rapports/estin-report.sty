@@ -1,0 +1,134 @@
+% estin-report.sty — Habillage commun des rapports de sprint (ESTIN / Registre M1)
+% Palette officielle reprise de static/css/app.css : marine #17365D, cramoisi #C62828.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{estin-report}[2026/12/24 Rapports de sprint ESTIN]
+
+\RequirePackage{fontspec}
+\RequirePackage{polyglossia}
+\setmainlanguage{french}
+\setmainfont{Latin Modern Roman}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+\RequirePackage[a4paper,margin=2.2cm,top=2.5cm,bottom=2.3cm,headheight=22pt]{geometry}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{booktabs,tabularx,longtable,array}
+\RequirePackage{tikz}
+\RequirePackage{enumitem}
+\RequirePackage{tcolorbox}
+\RequirePackage{hyperref}
+\RequirePackage{caption}
+\RequirePackage{needspace}
+
+% --- Palette ESTIN ---
+\definecolor{estinnavy}{HTML}{17365D}
+\definecolor{estindeep}{HTML}{102B50}
+\definecolor{estincrimson}{HTML}{C62828}
+\definecolor{estinpaper}{HTML}{F3F5F7}
+\definecolor{estinsoft}{HTML}{E7EEF8}
+\definecolor{estinrule}{HTML}{DCE3EB}
+\definecolor{estinok}{HTML}{1B7A4B}
+\definecolor{estinink}{HTML}{0F2138}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=estinnavy,
+  urlcolor=estinnavy,
+  citecolor=estincrimson,
+  pdftitle={Rapport de sprint -- ESTIN Registre M1},
+  pdfauthor={Équipe Scrum ESTIN},
+  pdfcreator={XeLaTeX}
+}
+
+% --- Métadonnées de sprint ---
+\newcommand{\@sprintdef}{Rapport de sprint}
+\newcommand{\sprinttitle}[1]{\renewcommand{\@sprintdef}{#1}}
+
+% --- Hiérarchie typographique ---
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{estindeep}}
+  {\colorbox{estincrimson}{\color{white}\sffamily\bfseries\thesection}}
+  {0.6em}{}
+  [\vspace{-0.35em}\textcolor{estincrimson}{\rule{\linewidth}{0.8pt}}\vspace{0.35em}]
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{estinnavy}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus 0.4ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus 0.3ex}{0.5ex plus 0.1ex}
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.25em,topsep=0.35em}
+
+% --- En-têtes et pieds de page ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{estinnavy}{ESTIN $\cdot$ Registre (module M1)}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{estincrimson}{\@sprintdef}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{estincrimson}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[L]{\sffamily\footnotesize\textcolor{estinink!65}{Rapport de sprint $\cdot$ Gouvernance Scrum}}
+\fancyfoot[R]{\sffamily\footnotesize\textcolor{estinnavy}{Page \thepage}}
+
+% --- Blocs mis en évidence ---
+\newtcolorbox{encadre}[1][Note]
+  {colback=estinsoft!60,colframe=estinnavy,boxrule=0.6pt,arc=2pt,
+   left=8pt,right=8pt,top=6pt,bottom=6pt,
+   title=#1,fonttitle=\sffamily\bfseries\small,coltitle=white}
+
+\newtcolorbox{alerte}[1][Risque]
+  {colback=estincrimson!6,colframe=estincrimson,boxrule=0.6pt,arc=2pt,
+   left=8pt,right=8pt,top=6pt,bottom=6pt,
+   title=#1,fonttitle=\sffamily\bfseries\small,coltitle=white}
+
+\newtcolorbox{exemple}[1][Extrait]
+  {colback=estinpaper,colframe=estinrule,boxrule=0.5pt,arc=2pt,
+   left=8pt,right=8pt,top=5pt,bottom=5pt,
+   title=#1,fonttitle=\sffamily\bfseries\small,coltitle=estinnavy}
+
+% --- Bandeau de couverture ---
+\newcommand{\estinband}{%
+  \begin{tcolorbox}[colback=estinnavy,colframe=estinnavy,boxrule=0pt,
+      arc=0pt,left=14pt,right=14pt,top=10pt,bottom=10pt]
+    {\sffamily\bfseries\Large\color{white}ESTIN}\hfill
+    {\sffamily\small\color{estinpaper}Plateforme pédagogique $\cdot$ Module M1 « Registre »}
+  \end{tcolorbox}%
+  \vspace{2pt}%
+  {\color{estincrimson}\rule{\linewidth}{2.5pt}}%
+}
+
+% --- Page de garde ---
+\newcommand{\sprintcover}[6]{%
+  \begin{titlepage}
+    \estinband
+    \vspace{2.2cm}
+    {\sffamily\bfseries\color{estincrimson}\large #1}\par\vspace{0.4cm}
+    {\sffamily\bfseries\Huge\color{estindeep}#2}\par\vspace{0.3cm}
+    {\sffamily\Large\color{estinnavy}#3}\par\vspace{0.8cm}
+    {\color{estincrimson}\rule{6cm}{1.2pt}}\par\vspace{1.1cm}
+    \begin{tabularx}{\linewidth}{@{}>{\bfseries\sffamily}l X@{}}
+      \toprule
+      Période & #4 \\
+      Statut & #5 \\
+      Dépôt & \url{https://github.com/HAROUNTOUM/SCRUM} \\
+      Institution & ESTIN -- authentification $\texttt{@estin.dz}$ \\
+      \bottomrule
+    \end{tabularx}
+    \vfill
+    \begin{encadre}[Équipe Scrum]
+      #6
+    \end{encadre}
+    \vspace{0.5cm}
+    {\sffamily\footnotesize\color{estinink!70}
+      Document de gouvernance $\cdot$ généré en LaTeX (XeLaTeX) $\cdot$ décembre 2026}
+  \end{titlepage}
+}
+
+% Tableaux plus lisibles
+\renewcommand{\arraystretch}{1.18}
+\captionsetup{font={small,color=estinink!75},labelfont=bf,labelsep=endash}
+
+\endinput

@@ -1,0 +1,381 @@
+% !TEX program = xelatex
+\documentclass[11pt,french]{article}
+\usepackage{estin-report}
+
+\sprinttitle{Sprint 1 -- Cadrage}
+
+\begin{document}
+
+\sprintcover{Sprint 1}{Cadrage et fondations contractuelles}
+{17 -- 30 novembre 2026}
+{Du 17 au 30 novembre 2026 (2 semaines)}
+{{Clôturé -- livrables validés en revue de sprint}}
+{\begin{tabular}{@{}lll@{}}
+  \textbf{Scrum Master} & Djouza Younes & animation, rituels, impediments \\
+  \textbf{Product Owner} & Taki Ziani & vision, backlog, arbitrages métier \\
+  \textbf{Backend Developer} & Toum Abdelalim & architecture, API, données \\
+  \textbf{Frontend Developer} & Youssef Rahal & interface, intégration UI \\
+  \textbf{Designer} & Nasserdine Benyahia & design system, maquettes
+\end{tabular}}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Synthèse exécutive}
+Le Sprint 1 est consacré au \textbf{cadrage} de la plateforme « Registre » de l'ESTIN, dont le
+module M1 automatise le suivi des absences par cartes RFID. En deux semaines, l'équipe a posé les
+accords structurants qui conditionnent tous les incréments suivants : accès au dépôt et à
+l'authentification $\texttt{@estin.dz}$, état des lieux du code existant, décisions d'architecture
+(ADR), charte d'API, modèle de données commun et design system.
+
+Côté métier, les ateliers de brainstorming ont produit une carte fonctionnelle et une première
+liste de user stories, base du backlog affiné au Sprint 2. Le périmètre retenu se limite au module
+M1 et au socle minimal nécessaire (comptes et rôles, documents, notifications, audit) ; les
+modules M2 (PFE) et M3 (Parcours pro) restent hors périmètre.
+
+\begin{encadre}[Résultat du sprint]
+  6 livrables d'architecture et 3 livrables métier formalisés, 6 ADR rédigés,
+  12 user stories de premier niveau inventoriées, dépôt GitHub organisé (jalons, étiquettes,
+  modèles d'issues) et identité visuelle ESTIN fixée.
+\end{encadre}
+
+\section{Équipe, rôles et gouvernance}
+\subsection{Composition de l'équipe Scrum}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Rôle} & \textbf{Membre} & \textbf{Responsabilités principales} \\
+\midrule
+Scrum Master & Djouza Younes &
+  Animation des rituels (Daily, Revue, Rétrospective), levée des impediments,
+  suivi des jalons et de la qualité du processus. \\
+Product Owner & Taki Ziani &
+  Vision produit, priorisation du Product Backlog, validation des critères
+  d'acceptation et arbitrages fonctionnels avec les équipes métier. \\
+Backend Developer & Toum Abdelalim &
+  Architecture serveur (Django / PostgreSQL), API, modèle de données,
+  authentification, sécurité, pipelines CI et recette. \\
+Frontend Developer & Youssef Rahal &
+  Intégration des écrans, composants réutilisables, accessibilité et
+  comportements côté client. \\
+Designer & Nasserdine Benyahia &
+  Design system, palette et typographie ESTIN, maquettes des écrans
+  prioritaires et validation ergonomique. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Rituels et règles de collaboration}
+\begin{itemize}
+  \item \textbf{Daily debout} (15 min) : avancement, blocages, engagements de la journée.
+  \item \textbf{Revue de sprint} : démonstration des livrables au Product Owner et aux équipes métier.
+  \item \textbf{Rétrospective} : actions d'amélioration inscrites dans le sprint suivant.
+  \item \textbf{Branches} : \texttt{main} protégée, \texttt{feat/<sujet>}, \texttt{fix/<sujet>},
+        \texttt{docs/<sujet>} ; toute modification passe par une revue de code et une PR.
+\end{itemize}
+
+\section{Objectif et périmètre du sprint}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\toprule
+\textbf{Objectif du sprint (Sprint Goal)} &
+  Établir un socle d'accords techniques et fonctionnels ambiguïté-zéro, permettant
+  au Sprint 2 de construire l'authentification, le gateway, la CI et le gabarit de module
+  sans décision bloquante. \\
+\midrule
+\textbf{Dans le périmètre} &
+  Dépôt GitHub et accès $\texttt{@estin.dz}$, audit du code, ADR, charte d'API,
+  modèle de données commun, design system, brainstorming, carte fonctionnelle,
+  première liste de user stories (module M1 uniquement). \\
+\midrule
+\textbf{Hors périmètre} &
+  Développement applicatif, modules M2 et M3, pointage NFC/QR, application mobile
+  native, intégration ENT/LMS, génération de PDF et environnement de recette
+  (planifiés aux Sprints 2 et 3). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Livrables Architecture}
+\subsection{Dépôt GitHub et accès \texttt{@estin.dz}}
+Le dépôt \url{https://github.com/HAROUNTOUM/SCRUM} est organisé selon une structure
+prévisible pour l'ensemble de l'équipe : applications Django par domaine
+(\texttt{accounts}, \texttt{academics}, \texttt{attendance}, \texttt{justifications},
+\texttt{reports}, \texttt{core}, \texttt{config}), \texttt{docs/}, \texttt{scripts/},
+\texttt{rapports/} et \texttt{templates/}.
+
+La gouvernance du dépôt comprend :
+\begin{itemize}
+  \item \textbf{Contrôle d'accès} : équipe GitHub dédiée, droit d'écriture pour les cinq
+        membres, protection de \texttt{main} (revue obligatoire, vérifications CI),
+        comptes institutionnels validés sur le domaine \texttt{@estin.dz}.
+  \item \textbf{Authentification applicative} : Google OAuth restreint aux adresses
+        vérifiées \texttt{@estin.dz} (\texttt{GOOGLE\_ALLOWED\_DOMAIN=estin.dz}) ; la
+        connexion ne crée jamais de compte, elle exige un compte préalablement créé par
+        l'administration avec la même adresse e-mail.
+  \item \textbf{Organisation du suivi} : 3 jalons (Sprint 1, 2, 3), étiquettes par
+        axe (\texttt{axe/architecture}, \texttt{axe/metier}), par rôle
+        (\texttt{role/sm}, \texttt{role/po}, \texttt{role/backend},
+        \texttt{role/frontend}, \texttt{role/design}) et par nature
+        (\texttt{type/livrable}, \texttt{type/rapport}, \texttt{type/demo}).
+  \item \textbf{Modèles} : modèle d'issue « Livrable » (objectif, livrables attendus,
+        critères d'acceptation, responsable, jalon) et modèle de Pull Request.
+\end{itemize}
+
+\subsection{État des lieux du code}
+Un audit initial du dépôt a été réalisé afin d'établir une base factuelle avant toute
+évolution :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Domaine} & \textbf{Constat} & \textbf{Suite décidée} \\
+\midrule
+Socle & Django, configuration par variables d'environnement,
+  \texttt{DJANGO\_DEBUG=0} par défaut & Conserver, durcir la CI \\
+Données & Modèles M1 présents (promos, groupes, matières, séances,
+  pointages, justificatifs) & Stabiliser le modèle commun \\
+Sécurité & OAuth $\texttt{@estin.dz}$, CSRF, rôles, jeton lecteur & Formaliser dans les ADR \\
+Tests & \texttt{manage.py test} et \texttt{coverage} disponibles &
+  Exiger $\ge 80\%$ de couverture au Sprint 2 \\
+Documentation & Spécification de conception et plan d'implémentation
+  dans \texttt{docs/superpowers/} & Aligner les rapports de sprint \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{alerte}[Dettes identifiées]
+  Absence de gabarit de module et de pipeline CI automatisé, séparation UI/logique
+  métier à consolider, environnement de recette non encore industrialisé. Ces points
+  sont traités aux Sprints 2 et 3.
+\end{alerte}
+
+\subsection{Architecture Decision Records (ADR)}
+Six décisions structurantes ont été consignées dans \texttt{docs/adr/} selon un format
+uniforme : contexte, décision, conséquences, alternatives écartées.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{ADR} & \textbf{Décision} & \textbf{Justification courte} \\
+\midrule
+ADR-001 & Django + PostgreSQL, application unique & Rapidité, administration et
+  rôles intégrés, déploiement simple pour quelques milliers d'étudiants. \\
+ADR-002 & OAuth Google $\texttt{@estin.dz}$ uniquement & Conformité institutionnelle ;
+  aucun compte auto-créé, admin créé par l'administration. \\
+ADR-003 & Lecteur sans logique métier (\texttt{POST /api/scan/}) &
+  Le serveur décide de la séance, du retard et du doublon ; l'horloge du serveur fait foi. \\
+ADR-004 & Jetons d'appareil par lecteur & Réaffectation possible, refus des lecteurs
+  inconnus, traçabilité des tentatives. \\
+ADR-005 & Absences justifiées comptées dans le seuil & Règle métier validée :
+  alerte une seule fois au franchissement du seuil (3 par défaut). \\
+ADR-006 & Historisation systématique des changements de statut &
+  Traçabilité obligatoire (qui, quand, ancien/nouveau statut, motif). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Charte d'API}
+La charte fixe les règles communes à tous les points d'entrée :
+\begin{itemize}
+  \item \textbf{Format} : JSON UTF-8 ; dates ISO 8601 ; ressources au pluriel en
+        \texttt{kebab-case} ; pagination par curseur sur les collections.
+  \item \textbf{Authentification} : session OAuth $\texttt{@estin.dz}$ pour l'UI ;
+        en-tête \texttt{X-Reader-Token} pour les lecteurs ; CSRF sur les écritures.
+  \item \textbf{Codes} : \texttt{200} lecture, \texttt{201} création, \texttt{204}
+        suppression, \texttt{400} requête mal formée, \texttt{401} identité absente,
+        \texttt{403} rôle insuffisant, \texttt{404} ressource absente,
+        \texttt{409} conflit métier, \texttt{422} validation, \texttt{429} limitation.
+  \item \textbf{Erreurs} : enveloppe unique \texttt{\{error: \{code, message, details\}\}}
+        sans fuite de trace ni de donnée sensible.
+\end{itemize}
+\begin{exemple}[Contrat du pointage lecteur]
+  \texttt{POST /api/scan/} $\cdot$ \texttt{X-Reader-Token: <jeton>} $\cdot$
+  \texttt{\{"uid": "04A1B2C3"\}} \\
+  \texttt{200} \texttt{\{"ok": true, "code": "present", \ldots\}} $\cdot$
+  \texttt{422} refus métier $\cdot$ \texttt{401} jeton invalide $\cdot$
+  \texttt{400} corps mal formé.
+\end{exemple}
+
+\subsection{Modèle de données commun}
+Les entités du socle M1 sont stabilisées autour des relations suivantes :
+\texttt{Utilisateur} (rôle : étudiant / enseignant / administrateur),
+\texttt{CarteRFID} (UID, propriétaire, active), \texttt{Groupe},
+\texttt{Enseignant}, \texttt{Matière}, \texttt{Salle}, \texttt{Lecteur} (jeton, salle),
+\texttt{Creneau} (groupe, matière, enseignant, salle, jour, horaire),
+\texttt{Seance} (statut : programmée / ouverte / clôturée / annulée),
+\texttt{Pointage} (carte, lecteur, séance, horodatage),
+\texttt{Presence} (étudiant $\times$ séance), \texttt{Justification},
+\texttt{Historique}, \texttt{Parametre} et \texttt{Notification}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Invariant} & \textbf{Portée} & \textbf{Règle} \\
+\midrule
+Unicité de carte & \texttt{CarteRFID} & Une seule carte active par personne. \\
+Unicité de pointage & \texttt{Pointage} & Une carte ne peut pointer qu'une fois par séance. \\
+Appartenance & \texttt{Etudiant} & Un groupe à la fois ; pointage hors groupe refusé. \\
+Intégrité des séances & \texttt{Seance} & Une séance annulée ne compte jamais comme réalisée. \\
+Immutabilité de l'audit & \texttt{Historique} & Ajout seul, jamais d'écrasement. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Design system}
+Le design system ESTIN fige la grammaire visuelle utilisée par les maquettes puis par
+l'interface :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Jeton} & \textbf{Valeur} & \textbf{Usage} \\
+\midrule
+Bleu marine & \texttt{\#17365D} / \texttt{\#102B50} & En-têtes, navigation, titres \\
+Cramoisi & \texttt{\#C62828} & Accents, alertes, actions critiques \\
+Papier & \texttt{\#F3F5F7} / \texttt{\#E8EDF3} & Fonds, séparateurs \\
+Encre & \texttt{\#0F2138} / \texttt{\#5B6B80} & Texte principal / secondaire \\
+Statuts & \texttt{\#1B7A4B} / \texttt{\#96620A} / \texttt{\#C62828} & Validé / en attente / refusé \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Composants de base : boutons (primaire, secondaire, danger), cartes KPI, tableaux
+filtrables, badges de statut, formulaires avec validation inline, modales de confirmation.
+Cibles d'accessibilité : contraste WCAG AA, navigation clavier complète, libellés
+explicites, mode sombre documenté.
+
+\section{Livrables Métier}
+\subsection{Brainstorming}
+L'atelier de cadrage a réuni le Product Owner, le Scrum Master et les représentants
+des équipes métier autour de trois questions : quels processus/manuels remplacer,
+quelles données fiabiliser, quelles alertes rendre actionnables. Synthèse :
+\begin{itemize}
+  \item Supprimer les feuilles de présence papier et les doubles saisies.
+  \item Fiabiliser le décompte des absences par matière avec une règle de seuil unique.
+  \item Donner à l'étudiant un espace de justification tracé, avec délai et pièce jointe.
+  \item Fournir à l'administration un pilotage (taux de présence, volume horaire,
+        justificatifs à traiter) et des exports.
+\end{itemize}
+
+\subsection{Carte fonctionnelle}
+La carte fonctionnelle du module M1 s'organise en cinq domaines :
+\textbf{(1) Authentification \& comptes} (connexion $\texttt{@estin.dz}$, rôles),
+\textbf{(2) Données pédagogiques} (promos, groupes, matières, emploi du temps, salles,
+lecteurs, cartes), \textbf{(3) Pointage RFID} (ouverture de séance, badges étudiants,
+clôture, simulation), \textbf{(4) Assiduité \& justifications} (absences, alertes,
+dépôt et traitement des justificatifs), \textbf{(5) Pilotage \& rapports} (tableau de
+bord, volume horaire, exports PDF/Excel, paramètres).
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Acteur} & \textbf{Domaines} & \textbf{Actions clés} \\
+\midrule
+Étudiant & 1, 4 & Consulter ses absences, déposer une justification, suivre son statut \\
+Enseignant & 1, 3 & Ouvrir/clôturer sa séance, consulter la liste du jour \\
+Administrateur & 1--5 & Gérer les données, les lecteurs, les justificatifs,
+  les paramètres, les rapports \\
+Lecteur RFID & 3 & Envoyer uniquement l'UID de carte au serveur \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Première liste de user stories}
+Douze user stories de premier niveau ont été identifiées ; elles seront détaillées avec
+critères d'acceptation au Sprint 2.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X >{\small\sffamily}r@{}}
+\toprule
+\textbf{ID} & \textbf{Acteur} & \textbf{User story} & \textbf{Points} \\
+\midrule
+US-01 & Étudiant & Se connecter avec son compte $\texttt{@estin.dz}$ & 2 \\
+US-02 & Enseignant & Ouvrir une séance par badge dans la salle prévue & 3 \\
+US-03 & Étudiant & Badger pour enregistrer sa présence à la séance & 3 \\
+US-04 & Enseignant & Clôturer la séance et générer les absences & 2 \\
+US-05 & Admin & Importer l'emploi du temps (CSV/JSON) en tout ou rien & 5 \\
+US-06 & Admin & Gérer groupes, matières, salles, cartes et lecteurs & 5 \\
+US-07 & Étudiant & Consulter ses absences par matière & 2 \\
+US-08 & Étudiant & Déposer une justification avec document ($\le 5$ Mo) & 3 \\
+US-09 & Admin & Accepter ou refuser une justification avec observation & 3 \\
+US-10 & Système & Alerter étudiant et admin au franchissement du seuil & 3 \\
+US-11 & Admin & Suivre le volume horaire des enseignants & 3 \\
+US-12 & Admin & Exporter les rapports d'assiduité en PDF et Excel & 3 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Planification et jalons}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Période} & \textbf{Jalon} & \textbf{Livrables / Acteurs} \\
+\midrule
+17--19 nov. & Cadrage initial &
+  Dépôt GitHub, accès $\texttt{@estin.dz}$, atelier brainstorming (PO, SM, équipe). \\
+20--23 nov. & Socle technique &
+  État des lieux du code, ADR-001 à ADR-006, charte d'API (Backend). \\
+24--27 nov. & Modèle \& identité &
+  Modèle de données commun (Backend), design system (Design), carte fonctionnelle (PO). \\
+28--30 nov. & Consolidation &
+  Liste US-01 à US-12, revue de sprint, rédaction du rapport, préparation Sprint 2 (SM). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Matrice de responsabilités (RACI)}
+A = accountable (responsable final), R = realisation, C = consulté, I = informé.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l c c c c c@{}}
+\toprule
+\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front} & \textbf{Design} \\
+\midrule
+Dépôt GitHub \& accès $\texttt{@estin.dz}$ & A & I & R & C & I \\
+État des lieux du code & I & C & A/R & C & I \\
+ADR \& charte d'API & I & C & A/R & C & I \\
+Modèle de données commun & I & C & A/R & C & I \\
+Design system & I & C & C & C & A/R \\
+Brainstorming \& carte fonctionnelle & R & A/R & C & C & C \\
+Première liste de user stories & C & A/R & C & C & I \\
+Rapport de sprint \& rituels & A/R & C & I & I & I \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Critères de sortie et indicateurs}
+\begin{enumerate}
+  \item Tous les livrables du tableau RACI sont versionnés dans le dépôt et relisés.
+  \item Les 6 ADR sont approuvés et référencés depuis le \texttt{README.md}.
+  \item Le modèle de données et la charte d'API couvrent l'ensemble des US-01 à US-12.
+  \item Les jalons, étiquettes et modèles d'issues GitHub sont opérationnels.
+  \item La revue de sprint valide la carte fonctionnelle et la liste de user stories.
+\end{enumerate}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat Sprint 1} \\
+\midrule
+ADR validés & 6 & 6 \\
+User stories inventoriées & $\ge 10$ & 12 \\
+Livrables documentés & 9 & 9 \\
+Issues planifiées sur les 3 jalons & $\ge 18$ & 22 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Risques, décisions ouvertes et actions}
+\begin{alerte}[Risques suivis]
+  \begin{itemize}
+    \item \textbf{Accès OAuth / domaine} : vérifier la configuration Google Cloud et
+          l'écosystème \texttt{@estin.dz} avant le Sprint 2 (Responsable : Backend).
+    \item \textbf{Composition de l'équipe GitHub} : inviter les comptes de Youssef Rahal
+          et Nasserdine Benyahia et confirmer leurs identifiants (Responsable : Scrum Master).
+    \item \textbf{Interprétation du seuil d'absences} : règle arbitrée (ADR-005), à
+          confirmer formellement en revue métier (Responsable : Product Owner).
+  \end{itemize}
+\end{alerte}
+
+\section{Traçabilité GitHub}
+Le jalon \textbf{« Sprint 1 -- Cadrage »} (échéance 30 novembre 2026) regroupe les issues
+de cadrage, étiquetées \texttt{sprint/1} et complétées par \texttt{axe/architecture} ou
+\texttt{axe/metier} ainsi que par l'étiquette de rôle. Les rapports LaTeX et PDF sont
+versionnés dans \texttt{rapports/} et référencés depuis le \texttt{README.md} du dépôt.
+
+\end{document}

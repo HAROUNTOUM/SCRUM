@@ -1,0 +1,26 @@
+name: Rapport de sprint
+description: Suivre la production du rapport LaTeX et de son PDF pour un sprint
+title: "[Rapport] Sprint X — "
+labels: ["type/rapport"]
+body:
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options:
+        - Sprint 1 — Cadrage
+        - Sprint 2 — Socle
+        - Sprint 3 — Intégration
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      value: |
+        - [ ] Source LaTeX dans `rapports/`
+        - [ ] PDF compilé (`make -C rapports`)
+        - [ ] Dates, livrables et rôles vérifiés
+        - [ ] Référencé depuis `README.md`
+    validations:
+      required: true
