@@ -13,8 +13,9 @@ MAX_UID_LENGTH = 64
 def _extract_uid(request: HttpRequest) -> str | None:
     if len(request.body) > MAX_BODY_BYTES:
         return None
+    charset = request.content_params.get("charset")
     if request.content_type != "application/json" or (
-        request.encoding and request.encoding.lower() not in ("utf-8", "utf8")
+        charset and charset.lower() not in ("utf-8", "utf8")
     ):
         return None
     try:

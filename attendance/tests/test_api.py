@@ -69,6 +69,15 @@ class ScanApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["error"]["code"], "bad_request")
 
+    def test_unsupported_json_charset_is_rejected(self):
+        response = self.client.generic(
+            "POST", self.url, data=b'{"uid":"T0001"}',
+            content_type="application/json; charset=unknown-charset",
+            headers={"X-Reader-Token": self.w.reader.token},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["error"]["code"], "bad_request")
+
 
 class ScanApiHardeningTests(TestCase):
     def setUp(self):
