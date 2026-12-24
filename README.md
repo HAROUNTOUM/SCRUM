@@ -1,4 +1,4 @@
-# Registre — Gestion des absences par cartes RFID (module M1)
+# Registre — Gestion des absences par cartes RFID 
 
 Application Django qui automatise le pointage des enseignants et des étudiants par cartes RFID,
 calcule les absences par matière, alerte au seuil, gère les justificatifs et le volume horaire des
@@ -14,8 +14,8 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 | Scrum Master | Djouza Younes |
 | Product Owner | Taki Ziani |
 | Backend Developer | Toum Abdelalim |
-| Frontend Developer | Youssef Rahal |
-| Designer | Nasserdine Benyahia |
+| Frontend Developer , Designer  | Youssef Rahal |
+
 
 **Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`)
 
