@@ -5,3 +5,5 @@ dj-database-url
 psycopg[binary]
 coverage
 django-allauth[socialaccount]>=65.23,<66
+gunicorn>=23,<24
+whitenoise>=6.8,<7
