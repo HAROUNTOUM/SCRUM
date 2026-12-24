@@ -1,5 +1,19 @@
 // Registre — small progressive enhancements (no dependencies).
 
+document.addEventListener('click', function (event) {
+  var input = event.target.closest('[data-select-on-click]');
+  if (input) input.select();
+});
+
+document.addEventListener('change', function (event) {
+  if (event.target.matches('[data-submit-on-change]')) event.target.form.requestSubmit();
+});
+
+document.addEventListener('submit', function (event) {
+  var message = event.target.getAttribute('data-confirm');
+  if (message && !window.confirm(message)) event.preventDefault();
+});
+
 // Theme toggle: persists the choice and updates the browser chrome.
 (function () {
   var root = document.documentElement;

@@ -54,7 +54,7 @@
 </section>
 {% endif %}
 
-<script>
+<script nonce="{{ csp_nonce }}">
   // Show only the promo / section picker that matches the chosen scope.
   (function () {
     const radios = document.querySelectorAll('input[name="scope"]');

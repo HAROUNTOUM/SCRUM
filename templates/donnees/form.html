@@ -20,8 +20,8 @@
 {% if reader_token %}
 <aside class="block"><h2>Jeton du lecteur</h2>
   <p class="muted">À saisir dans la configuration du lecteur (en-tête <span class="mono">X-Reader-Token</span>). Ne le communiquez qu'à la personne qui installe le lecteur.</p>
-  <p><input type="text" readonly value="{{ reader_token }}" class="mono" aria-label="Jeton du lecteur" onclick="this.select()"></p>
-  <form method="post" action="{% url 'reader_rotate' obj.pk %}" onsubmit="return confirm('Générer un nouveau jeton ? L\'ancien cessera immédiatement de fonctionner.')">{% csrf_token %}
+  <p><input type="text" readonly value="{{ reader_token }}" class="mono" aria-label="Jeton du lecteur" data-select-on-click></p>
+  <form method="post" action="{% url 'reader_rotate' obj.pk %}" data-confirm="Générer un nouveau jeton ? L'ancien cessera immédiatement de fonctionner.">{% csrf_token %}
     <button class="btn ghost small">Régénérer le jeton</button></form>
 </aside>{% endif %}
 </div>
