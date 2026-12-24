@@ -25,8 +25,13 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 | Sprint 2 | 1er – 14 décembre 2026 | Socle : authentification, gateway, CI, gabarit de module ; user stories détaillées, maquettes prioritaires, démonstration métier du 14 décembre | [`sprint2-socle.pdf`](rapports/sprint2-socle.pdf) ([`.tex`](rapports/sprint2-socle.tex)) |
 | Sprint 3 | 15 – 24 décembre 2026 | Intégration : événements, notifications, génération de PDF, environnement de recette ; premiers développements sur le gabarit, maquettes validées | [`sprint3-integration.pdf`](rapports/sprint3-integration.pdf) ([`.tex`](rapports/sprint3-integration.tex)) |
 
-**Documentation d'architecture** : [ADR](docs/adr/),
-[charte d'API](docs/charte-api.md), [modèle de données](docs/modele-donnees.md),
+**Décisions d'architecture** : [ADR-001 — Django et PostgreSQL](docs/adr/ADR-001.md),
+[ADR-002 — OAuth `@estin.dz`](docs/adr/ADR-002.md),
+[ADR-003 — lecteur passif](docs/adr/ADR-003.md),
+[ADR-004 — jetons par lecteur](docs/adr/ADR-004.md),
+[ADR-005 — seuil et alerte unique](docs/adr/ADR-005.md),
+[ADR-006 — audit](docs/adr/ADR-006.md).
+Autres documents : [charte d'API](docs/charte-api.md), [modèle de données](docs/modele-donnees.md),
 [design system](docs/design-system.md), [gabarit de module](docs/gabarit-module.md).
 
 **Organisation GitHub** : 3 jalons (un par sprint), étiquettes `sprint/1..3`,
