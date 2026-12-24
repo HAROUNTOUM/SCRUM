@@ -21,7 +21,21 @@ mode clair et mode sombre documentés.
 - Formulaires avec validation inline, modales de confirmation.
 - Centre de notifications et journal du lecteur virtuel.
 
+## Typographie
+- Police : Instrument Sans, avec repli sur les polices système sans sérif.
+- Texte courant : `--text-base` (environ 15–16 px), interligne 1,55 ; titres et KPI
+  utilisent `--text-title` et `--text-kpi`, dimensionnés avec `clamp()`.
+- Les nombres de KPI et de tableaux utilisent des chiffres tabulaires ; le mono est
+  réservé aux identifiants et valeurs techniques.
+
 ## Accessibilité et responsive
-- Contraste WCAG AA, navigation clavier complète, libellés explicites, focus visible.
+- Contraste WCAG AA : au moins 4,5:1 pour le texte courant et 3:1 pour le grand texte
+  et les composants d’interface. Les couleurs de texte principales, secondaires,
+  d’accent et de statut sont choisies pour respecter ces seuils sur leurs fonds de thème ;
+  les contrôles de formulaire ont une bordure dédiée pour rester distincts de leur fond.
+- Navigation clavier complète, lien d’évitement vers le contenu, libellés explicites
+  et indicateur `:focus-visible` toujours perceptible ; respecter `prefers-reduced-motion`.
+- Le thème sombre reprend les mêmes rôles de couleur avec des valeurs adaptées ; le
+  choix est mémorisé et, sans choix enregistré, suit la préférence système.
 - Écrans prioritaires : connexion `@estin.dz`, tableau de bord administrateur, séance /
   lecteur virtuel, espace étudiant / justification.

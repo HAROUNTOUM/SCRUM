@@ -19,6 +19,7 @@
   --ink-soft: #5b6b80;
   --rule: #dce3eb;
   --rule-strong: #c2cddb;
+  --control-border: #8291a5;
 
   --brand: #17365d;
   --brand-deep: #102b50;
@@ -69,6 +70,7 @@
   --ink-soft: #9fb2c8;
   --rule: rgba(255, 255, 255, 0.1);
   --rule-strong: rgba(255, 255, 255, 0.22);
+  --control-border: #7186a0;
 
   --brand: #8cb6ea;
   --brand-deep: #6f9cd6;
@@ -729,7 +731,7 @@ input[type=text], input[type=password], input[type=email], input[type=number], i
   font-size: 0.92rem;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease), background var(--duration) var(--ease);
 }
@@ -745,7 +747,7 @@ select, input[type=text], input[type=password], input[type=email], input[type=nu
   line-height: 1.2;
 }
 select option { background: var(--surface); color: var(--ink); }
-input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+input::placeholder, textarea::placeholder { color: var(--ink-soft); }
 input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--brand) 40%, var(--rule)); }
 input:focus, select:focus, textarea:focus {
   outline: none;
