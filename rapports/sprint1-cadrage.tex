@@ -124,29 +124,62 @@ La gouvernance du dépôt comprend :
 \end{itemize}
 
 \subsection{État des lieux du code}
-Un audit initial du dépôt a été réalisé afin d'établir une base factuelle avant toute
-évolution :
+L'audit du socle Django distingue les sept applications métier installées de la
+configuration du projet (\texttt{config}) et relève la répartition actuelle des modèles :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X X@{}}
 \toprule
-\textbf{Domaine} & \textbf{Constat} & \textbf{Suite décidée} \\
+\textbf{Application} & \textbf{Responsabilité} & \textbf{Modèles principaux} \\
 \midrule
-Socle & Django, configuration par variables d'environnement,
-  \texttt{DJANGO\_DEBUG=0} par défaut & Conserver, durcir la CI \\
-Données & Modèles M1 présents (promos, groupes, matières, séances,
-  pointages, justificatifs) & Stabiliser le modèle commun \\
-Sécurité & OAuth $\texttt{@estin.dz}$, CSRF, rôles, jeton lecteur & Formaliser dans les ADR \\
-Tests & \texttt{manage.py test} et \texttt{coverage} disponibles &
-  Exiger $\ge 80\%$ de couverture au Sprint 2 \\
-Documentation & Spécification de conception et plan d'implémentation
-  dans \texttt{docs/superpowers/} & Aligner les rapports de sprint \\
+\texttt{accounts} & Comptes, rôles et cartes RFID & \texttt{User}, \texttt{Card} \\
+\texttt{academics} & Référentiel pédagogique, lecteurs, créneaux et séances &
+  \texttt{Promo}, \texttt{Section}, \texttt{Group}, \texttt{StudentProfile},
+  \texttt{Subject}, \texttt{Room}, \texttt{Reader}, \texttt{Slot}, \texttt{Session} \\
+\texttt{attendance} & Présences, scans et déduplication des alertes &
+  \texttt{Attendance}, \texttt{Scan}, \texttt{AlertSent} \\
+\texttt{justifications} & Dépôt et décision des justificatifs & \texttt{Justification} \\
+\texttt{core} & Paramètres communs, notifications et audit &
+  \texttt{Setting}, \texttt{SiteConfig}, \texttt{Notification}, \texttt{AuditLog} \\
+\texttt{reports} & Calculs, tableaux de bord et exports & Aucun modèle propre \\
+\texttt{donnees} & Formulaires et vues de gestion du référentiel & Aucun modèle propre \\
 \bottomrule
 \end{tabularx}
 \end{center}
-\begin{alerte}[Dettes identifiées]
-  Absence de gabarit de module et de pipeline CI automatisé, séparation UI/logique
-  métier à consolider, environnement de recette non encore industrialisé. Ces points
-  sont traités aux Sprints 2 et 3.
+Les tests sont répartis dans les sept applications (14 modules de tests au moment de
+l'inventaire). Le pipeline \texttt{.github/workflows/ci.yml} vérifie les réglages de
+déploiement, l'absence de migrations en attente, les tests et une couverture minimale de
+80\,\%. L'exécution locale de l'audit n'a pas permis de mesurer le résultat courant :
+Django n'était pas installé dans l'environnement d'audit.
+
+\paragraph{Sécurité et limites opérationnelles.}
+La configuration est sûre par défaut hors développement (clé secrète requise,
+\texttt{DEBUG} désactivé, HTTPS, cookies sécurisés et HSTS). OAuth Google est restreint
+au domaine institutionnel et aux comptes précréés ; les accès par rôle, la protection
+CSRF, la limitation des tentatives de connexion et la validation des pièces justificatives
+sont mises en œuvre. Les tests dédiés couvrent notamment les accès par rôle, les tentatives
+de connexion et les documents justificatifs. L'API du lecteur est exemptée de CSRF parce qu'elle
+utilise un jeton d'appareil : ce jeton doit rester secret et le débit de \texttt{/api/scan/}
+doit être limité au proxy. Le cache de limitation doit être partagé en déploiement
+multi-processus. L'archivage à long terme de l'audit n'est pas couvert par le périmètre M1.
+
+\begin{alerte}[Dettes et planification]
+  \begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X X@{}}
+  \toprule
+  \textbf{Sprint} & \textbf{Dette / action} & \textbf{Résultat attendu} \\
+  \midrule
+  2 & Finaliser le gabarit de module et consolider la séparation des vues,
+      services et règles métier & Modules suivants cohérents et règles testables \\
+  2 & Compléter les tests de sécurité et d'intégration et suivre la couverture
+      dans la CI ; valider la configuration OAuth institutionnelle &
+      Seuil CI de 80\,\% maintenu et connexion vérifiée \\
+  3 & Industrialiser l'environnement de recette PostgreSQL et les réglages
+      de déploiement & Validation reproductible avant mise en production \\
+  3 & Configurer la limitation de débit au proxy et un cache partagé pour les
+      déploiements multi-processus & Protection effective des scans et connexions \\
+  3 & Définir la rétention et l'archivage des journaux d'audit et des documents &
+      Conservation contrôlée, hors stockage public \\
+  \bottomrule
+  \end{tabularx}
 \end{alerte}
 
 \subsection{Architecture Decision Records (ADR)}
