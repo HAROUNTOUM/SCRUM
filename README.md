@@ -7,6 +7,20 @@ calcule les absences par matière, alerte au seuil, gère les justificatifs et l
 enseignants. Conception : `docs/superpowers/specs/2026-12-03-gestion-absences-design.md`.
 Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 
+## Sommaire
+
+- [Gouvernance Scrum et rapports de sprint](#gouvernance-scrum-et-rapports-de-sprint)
+- [Démarrage rapide (développement)](#démarrage-rapide-développement)
+- [Connexion Google (@estin.dz)](#connexion-google-estindz)
+- [Gestion des données](#gestion-des-données)
+- [Tests et couverture](#tests-et-couverture)
+- [Fonctionnement](#fonctionnement)
+- [Tâche périodique (obligatoire en production)](#tâche-périodique-obligatoire-en-production)
+- [Lecteur RFID](#lecteur-rfid)
+- [Configuration (variables d'environnement)](#configuration-variables-denvironnement)
+- [Sécurité et règles de données à connaître](#sécurité-et-règles-de-données-à-connaître)
+- [Hors périmètre de cette livraison](#hors-périmètre-de-cette-livraison)
+
 ## Gouvernance Scrum et rapports de sprint
 
 **Équipe**
@@ -18,7 +32,7 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 | Backend Developer | Toum Abdelalim |
 | Frontend Developer & Designer | Youssef Rahal |
 
-**Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`)
+**Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`, avec XeLaTeX et le paquet de césure française)
 
 | Sprint | Période | Objectif | Rapport |
 |---|---|---|---|
@@ -37,8 +51,12 @@ vérification des migrations et de la configuration de déploiement).
 
 ## Démarrage rapide (développement)
 
+Prérequis : Python 3.12 (version utilisée par la CI) et Git. SQLite est utilisé par défaut.
+
 ```bash
+git clone https://github.com/HAROUNTOUM/SCRUM.git && cd SCRUM
 python3 -m venv .venv && . .venv/bin/activate
+# Windows (PowerShell) : .venv\Scripts\Activate.ps1, puis $env:DJANGO_DEBUG="1"
 pip install -r requirements.txt
 export DJANGO_DEBUG=1               # développement uniquement : sans cela, l'application refuse de démarrer
 python manage.py migrate
@@ -93,7 +111,7 @@ Menu **Paramètres** : nom de l'établissement, année universitaire, dates des 
 regroupement « par semestre » et proposées pour générer les séances), envoi des alertes par e-mail, seuil
 d'alerte, retard, tolérance d'ouverture, délai de justification.
 
-Tests et couverture :
+## Tests et couverture
 
 ```bash
 python manage.py test
