@@ -160,9 +160,12 @@ POST /api/scan/    en-tête X-Reader-Token: <jeton>    corps JSON {"uid": "04A1B
 
 ## Sécurité et règles de données à connaître
 
-- Hors développement : cookies sécurisés, HSTS, redirection HTTPS, e-mail via SMTP (à configurer).
+- Hors développement : cookies sécurisés, HSTS, redirection HTTPS, CSP et `X-Frame-Options: DENY`,
+  e-mail via SMTP (à configurer).
 - Connexion limitée à 5 échecs / 15 min par (identifiant, IP) et demandes de réinitialisation limitées par IP
-  (cache Django ; utiliser un cache partagé avec plusieurs processus). Limiter aussi `/api/scan/` au niveau du proxy.
+  (cache Django ; utiliser un cache partagé avec plusieurs processus).
+- `/api/scan/` limite les lecteurs actifs à 120 requêtes/minute (cache Django ; utiliser un cache
+  partagé avec plusieurs processus) ; limiter aussi cette route au niveau du proxy.
 - Un créneau d'emploi du temps qui a déjà des séances ouvertes, réalisées, annulées ou non tenues ne peut plus être
   modifié (créer un nouveau créneau) ; la suppression d'un créneau ou groupe ayant un historique est refusée.
   Modifier un créneau n'ayant que des séances programmées supprime celles-ci : relancer « Générer ».

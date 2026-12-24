@@ -4,7 +4,7 @@
 <div class="pagehead"><div><span class="eyebrow">{{ session.slot.group }} · {{ session.slot.room }} · {{ session.slot.teacher.display_name }}</span><h1>{{ session.slot.subject.name }}{% if session.is_makeup %} <span class="chip info">Rattrapage</span>{% endif %}</h1>
   <p class="muted mono">{{ session.date|date:"d/m/Y" }} · {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}</p></div>
   <div class="row"><span class="chip info">{{ session.get_status_display }}</span>
-  {% if can_cancel %}<form method="post" action="{% url 'session_cancel' session.pk %}" onsubmit="return confirm('Annuler cette séance ?')">{% csrf_token %}<button class="btn danger small">Annuler la séance</button></form>{% endif %}</div></div>
+  {% if can_cancel %}<form method="post" action="{% url 'session_cancel' session.pk %}" data-confirm="Annuler cette séance ?">{% csrf_token %}<button class="btn danger small">Annuler la séance</button></form>{% endif %}</div></div>
 <section class="block"><h2>Présences</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Étudiant</th><th>Statut</th><th>Heure</th>{% if can_correct %}<th>Corriger (motif obligatoire)</th>{% endif %}</tr></thead>
