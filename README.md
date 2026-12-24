@@ -14,8 +14,8 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 | Scrum Master | Djouza Younes |
 | Product Owner | Taki Ziani |
 | Backend Developer | Toum Abdelalim |
-| Frontend Developer | Youssef Rahal |
-| Designer | Nasserdine Benyahia |
+| Frontend Developer , Designer  | Youssef Rahal |
+
 
 **Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`)
 
