@@ -9,14 +9,13 @@
 \sprintcover{Sprint 3}{Intégration, événements et mise en recette}
 {15 -- 24 décembre 2026}
 {Du 15 au 24 décembre 2026 (1 semaine et demie)}
-{{Bilan de fin de sprint -- revue du 24 décembre}}
-{\begin{tabular}{@{}lll@{}}
+{Bilan de fin de sprint -- revue du 24 décembre}
+{\small\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
   \textbf{Scrum Master} & Djouza Younes & clôture des jalons, revue, rétrospective \\
   \textbf{Product Owner} & Taki Ziani & validation des développements et des maquettes \\
   \textbf{Backend Developer} & Toum Abdelalim & événements, notifications, PDF, recette \\
-  \textbf{Frontend Developer} & Youssef Rahal & premiers écrans sur le gabarit \\
-  \textbf{Designer} & Nasserdine Benyahia & validation ergonomique des maquettes
-\end{tabular}}
+  \textbf{Frontend \& Designer} & Youssef Rahal & premiers écrans sur le gabarit, design, maquettes
+\end{tabularx}}
 
 \newpage
 \tableofcontents
@@ -42,7 +41,7 @@ de trois incréments et prépare le backlog de l'année suivante.
 
 \section{Objectif du sprint}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{.22} Y@{}}
 \toprule
 \textbf{Sprint Goal} &
   Faire fonctionner ensemble les briques du socle et livrer un premier incrément
@@ -61,7 +60,7 @@ de trois incréments et prépare le backlog de l'année suivante.
 Un catalogue d'événements est officialisé pour découpler les règles métier des
 effets (notifications, audits, rapports) tout en restant dans une application unique :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.29} L{0.21} Y@{}}
 \toprule
 \textbf{Événement} & \textbf{Émetteur} & \textbf{Conséquence} \\
 \midrule
@@ -92,11 +91,11 @@ une clé de déduplication empêche l'envoi répété d'une même alerte
 (ADR-005 : une seule alerte au franchissement du seuil).
 
 \subsection{Génération de PDF}
-La génération s'appuie sur des gabarits HTML/CSS rendus sous \texttt{ESTIN} (marine
+La génération s'appuie sur des gabarits HTML/CSS rendus aux couleurs de l'ESTIN (marine
 \texttt{\#17365D}, cramoisi \texttt{\#C62828}) avec en-tête institutionnel, pagination,
 date d'édition et filigrane de statut. Quatre documents sont couverts :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.25} L{0.18} Y@{}}
 \toprule
 \textbf{Document} & \textbf{Destinataire} & \textbf{Contenu} \\
 \midrule
@@ -114,16 +113,16 @@ paramètres de filtre.
 \subsection{Environnement de recette}
 L'environnement de recette reproductible réunit :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{.22} Y@{}}
 \toprule
 \textbf{Composant} & \textbf{Configuration} \\
 \midrule
-Application & \texttt{DJANGO\_DEBUG=0}, \texttt{GOOGLE\_ALLOWED\_DOMAIN=estin.dz},
+Application & \texttt{DJANGO\_DEBUG=0}, \path{GOOGLE_ALLOWED_DOMAIN=estin.dz},
   secrets issus de variables d'environnement (aucun secret versionné). \\
 Base de données & PostgreSQL ; migrations appliquées via
   \texttt{python manage.py migrate --check}. \\
 Données de test & Jeu de démonstration (promos, groupes, matières, emploi du temps,
-  lecteurs virtuels, comptes \texttt{@estin.dz} de recette) par
+  lecteurs virtuels, comptes \estinmail de recette) par
   \texttt{seed\_demo} en développement uniquement. \\
 Tâche périodique & \texttt{python manage.py close\_due\_sessions} planifiée toutes
   les 5 minutes (cron / systemd timer) pour clôturer les séances oubliées. \\
@@ -143,11 +142,11 @@ Vérification & \texttt{manage.py test}, couverture $\ge 80\%$,
 Les six user stories détaillées au Sprint 2 ont été implémentées selon le gabarit de
 module (\texttt{models.py}, \texttt{services.py}, \texttt{views.py}, \texttt{tests/}) :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l X >{\small\sffamily}l@{}}
+\begin{tabularx}{\linewidth}{@{}L{.09} Y L{.27}@{}}
 \toprule
 \textbf{Story} & \textbf{Incrément livré} & \textbf{Vérification} \\
 \midrule
-US-01 & Connexion OAuth $\texttt{@estin.dz}$, refus des comptes non créés, rôles &
+US-01 & Connexion OAuth \estinmail, refus des comptes non créés, rôles &
   Tests d'intégration + recette \\
 US-02 & Ouverture de séance par badge, contrôle salle/horaire et journal des refus &
   Lecteur virtuel \\
@@ -169,11 +168,11 @@ rattachée au jalon \texttt{Sprint 3 -- Intégration}, avec étiquette de rôle 
 À la suite de la démonstration du 14 décembre, les quatre écrans prioritaires ont été
 validés par le Product Owner et les équipes métier, puis confrontés aux écrans livrés :
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.29} L{0.09} Y@{}}
 \toprule
 \textbf{Écran} & \textbf{Statut} & \textbf{Conformité vérifiée} \\
 \midrule
-Connexion $\texttt{@estin.dz}$ & Validée &
+Connexion \estinmail & Validée &
   Bandeau ESTIN, message d'accès institutionnel, lien de secours admin. \\
 Tableau de bord administrateur & Validée &
   Cartes KPI, filtres, accès aux exports PDF/Excel, alertes visibles. \\
@@ -190,17 +189,17 @@ dans le backlog de l'incrément suivant ; ils ne bloquent pas la recette.
 
 \section{Planification et jalons}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.13} L{0.17} Y@{}}
 \toprule
 \textbf{Période} & \textbf{Jalon} & \textbf{Livrables / Acteurs} \\
 \midrule
 15--17 déc. & Événements &
   Catalogue d'événements, idempotence, historisation (Backend, PO). \\
 18--20 déc. & Effets &
-  Notifications e-mail/in-app, modèles PDF, intégration UI (Backend, Front, Design). \\
+  Notifications e-mail/in-app, modèles PDF, intégration UI (Backend, Front/Design). \\
 21--22 déc. & Recette &
   Environnement de recette, données de test, \texttt{close\_due\_sessions},
-  vérification des maquettes (Back, Front, Design). \\
+  vérification des maquettes (Back, Front/Design). \\
 23--24 déc. & Clôture &
   Tests de bout en bout, revue de sprint, rétrospective, rapport (SM, équipe). \\
 \bottomrule
@@ -210,17 +209,17 @@ dans le backlog de l'incrément suivant ; ils ne bloquent pas la recette.
 \section{Matrice de responsabilités (RACI)}
 A = accountable, R = réalisation, C = consulté, I = informé.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l c c c c c@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\small\sffamily}X c c c c@{}}
 \toprule
-\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front} & \textbf{Design} \\
+\textbf{Livrable} & \textbf{SM} & \textbf{PO} & \textbf{Back} & \textbf{Front/Design} \\
 \midrule
-Événements métier & I & C & A/R & C & I \\
-Notifications & I & C & A/R & C & I \\
-Génération de PDF & I & C & A/R & C & C \\
-Environnement de recette & C & I & A/R & C & I \\
-Premiers développements (US-01\ldots US-10) & I & C & A/R & R & C \\
-Validation des maquettes & I & A & C & R & R \\
-Revue de sprint \& rapport & A/R & C & I & I & I \\
+Événements métier & I & C & A/R & C \\
+Notifications & I & C & A/R & C \\
+Génération de PDF & I & C & A/R & C \\
+Environnement de recette & C & I & A/R & C \\
+Premiers développements (US-01\ldots US-10) & I & C & A/R & R \\
+Validation des maquettes & I & A & C & R \\
+Revue de sprint \& rapport & A/R & C & I & I \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -238,7 +237,7 @@ Revue de sprint \& rapport & A/R & C & I & I & I \\
         4 maquettes sont validées.
 \end{enumerate}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}>{\small\sffamily}l >{\small\sffamily}l X@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.34} L{0.12} Y@{}}
 \toprule
 \textbf{Indicateur} & \textbf{Cible} & \textbf{Résultat Sprint 3} \\
 \midrule
@@ -256,9 +255,9 @@ Couverture de test & $\ge 80\%$ & Maintenue \\
 \begin{alerte}[Points à suivre après le Sprint 3]
   \begin{itemize}
     \item \textbf{SMTP de production} : paramétrage final du relais et des
-          destinataires $\texttt{@estin.dz}$ à valider avec l'administration ESTIN.
+          destinataires \estinmail à valider avec l'administration ESTIN.
     \item \textbf{Évolution du volume} : la file d'événements in-process suffit à
-          l'échelle M1 ; un courtier externe sera à réévaluer si le périmètre s'étend.
+          l'échelle actuelle ; un courtier externe sera à réévaluer si le périmètre s'étend.
     \item \textbf{Reste du backlog} : US-05, US-06, US-07, US-09, US-11 et US-12
           (import emploi du temps, gestion complète des données, suivi horaire,
           exports complémentaires) sont priorisés pour l'incrément suivant.

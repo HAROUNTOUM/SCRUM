@@ -1,9 +1,25 @@
-# Registre — Gestion des absences par cartes RFID (module M1)
+# Conception et réalisation d'une solution intelligente de gestion des absences par cartes RFID
+
+Module SCRUM · Projet M2
 
 Application Django qui automatise le pointage des enseignants et des étudiants par cartes RFID,
 calcule les absences par matière, alerte au seuil, gère les justificatifs et le volume horaire des
 enseignants. Conception : `docs/superpowers/specs/2026-12-03-gestion-absences-design.md`.
 Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
+
+## Sommaire
+
+- [Gouvernance Scrum et rapports de sprint](#gouvernance-scrum-et-rapports-de-sprint)
+- [Démarrage rapide (développement)](#démarrage-rapide-développement)
+- [Connexion Google (@estin.dz)](#connexion-google-estindz)
+- [Gestion des données](#gestion-des-données)
+- [Tests et couverture](#tests-et-couverture)
+- [Fonctionnement](#fonctionnement)
+- [Tâche périodique (obligatoire en production)](#tâche-périodique-obligatoire-en-production)
+- [Lecteur RFID](#lecteur-rfid)
+- [Configuration (variables d'environnement)](#configuration-variables-denvironnement)
+- [Sécurité et règles de données à connaître](#sécurité-et-règles-de-données-à-connaître)
+- [Hors périmètre de cette livraison](#hors-périmètre-de-cette-livraison)
 
 ## Gouvernance Scrum et rapports de sprint
 
@@ -14,10 +30,9 @@ Plan de construction : `docs/superpowers/plans/2026-12-03-gestion-absences.md`.
 | Scrum Master | Djouza Younes |
 | Product Owner | Taki Ziani |
 | Backend Developer | Toum Abdelalim |
-| Frontend Developer | Youssef Rahal |
-| Designer | Nasserdine Benyahia |
+| Frontend Developer & Designer | Youssef Rahal |
 
-**Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`)
+**Sprints et rapports** (sources LaTeX + PDF dans `rapports/`, compilation : `make -C rapports`, avec XeLaTeX et le paquet de césure française)
 
 | Sprint | Période | Objectif | Rapport |
 |---|---|---|---|
@@ -36,8 +51,12 @@ vérification des migrations et de la configuration de déploiement).
 
 ## Démarrage rapide (développement)
 
+Prérequis : Python 3.12 (version utilisée par la CI) et Git. SQLite est utilisé par défaut.
+
 ```bash
+git clone https://github.com/HAROUNTOUM/SCRUM.git && cd SCRUM
 python3 -m venv .venv && . .venv/bin/activate
+# Windows (PowerShell) : .venv\Scripts\Activate.ps1, puis $env:DJANGO_DEBUG="1"
 pip install -r requirements.txt
 export DJANGO_DEBUG=1               # développement uniquement : sans cela, l'application refuse de démarrer
 python manage.py migrate
@@ -92,7 +111,7 @@ Menu **Paramètres** : nom de l'établissement, année universitaire, dates des 
 regroupement « par semestre » et proposées pour générer les séances), envoi des alertes par e-mail, seuil
 d'alerte, retard, tolérance d'ouverture, délai de justification.
 
-Tests et couverture :
+## Tests et couverture
 
 ```bash
 python manage.py test
@@ -173,6 +192,6 @@ POST /api/scan/    en-tête X-Reader-Token: <jeton>    corps JSON {"uid": "04A1B
 
 ## Hors périmètre de cette livraison
 
-Déploiement, lecteur matériel physique (firmware ESP32), modules M2 (PFE) et M3 (Parcours pro), sous-modules
+Déploiement, lecteur matériel physique (firmware ESP32), modules PFE et Parcours pro, sous-modules
 « futuristes » (NFC/QR, décrochage, carte virtuelle). Les documents téléversés sont stockés dans `media/`
 (à placer hors du dossier public et à sauvegarder) ; ils sont servis uniquement via une vue authentifiée.
