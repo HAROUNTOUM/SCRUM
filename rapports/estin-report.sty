@@ -1,4 +1,4 @@
-% estin-report.sty — Habillage commun des rapports de sprint (ESTIN / Registre M1)
+% estin-report.sty — Habillage commun des rapports de sprint (ESTIN / Gestion des absences)
 % Palette officielle reprise de static/css/app.css : marine #17365D, cramoisi #C62828.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{estin-report}[2026/12/24 Rapports de sprint ESTIN]
@@ -6,7 +6,7 @@
 \RequirePackage{fontspec}
 \RequirePackage{polyglossia}
 \setmainlanguage{french}
-\setmainfont{Latin Modern Roman}
+% Police principale : Latin Modern par défaut de fontspec (petites capitales incluses)
 \setsansfont{DejaVu Sans}
 \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
 
@@ -22,6 +22,22 @@
 \RequirePackage{hyperref}
 \RequirePackage{caption}
 \RequirePackage{needspace}
+\RequirePackage{float}
+\RequirePackage{xurl}
+\RequirePackage{etoolbox}
+\RequirePackage{xspace}
+
+% --- Mise en page : coupures de lignes et titres solidaires du contenu ---
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{7\baselineskip}}{}{}
+
+% --- Colonnes de tableaux ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\small\sffamily}p{#1\linewidth}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\estinmail}{\texttt{@estin.dz}\xspace}
 
 % --- Palette ESTIN ---
 \definecolor{estinnavy}{HTML}{17365D}
@@ -38,7 +54,7 @@
   linkcolor=estinnavy,
   urlcolor=estinnavy,
   citecolor=estincrimson,
-  pdftitle={Rapport de sprint -- ESTIN Registre M1},
+  pdftitle={Rapport de sprint -- ESTIN SCRUM Projet M2},
   pdfauthor={Équipe Scrum ESTIN},
   pdfcreator={XeLaTeX}
 }
@@ -66,7 +82,7 @@
 % --- En-têtes et pieds de page ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\textcolor{estinnavy}{ESTIN $\cdot$ Registre (module M1)}}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{estinnavy}{ESTIN $\cdot$ SCRUM -- Projet M2}}
 \fancyhead[R]{\sffamily\footnotesize\textcolor{estincrimson}{\@sprintdef}}
 \renewcommand{\headrulewidth}{0.6pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{estincrimson}\leaders\hrule height \headrulewidth\hfill}}
@@ -94,7 +110,7 @@
   \begin{tcolorbox}[colback=estinnavy,colframe=estinnavy,boxrule=0pt,
       arc=0pt,left=14pt,right=14pt,top=10pt,bottom=10pt]
     {\sffamily\bfseries\Large\color{white}ESTIN}\hfill
-    {\sffamily\small\color{estinpaper}Plateforme pédagogique $\cdot$ Module M1 « Registre »}
+    {\sffamily\small\color{estinpaper}Module SCRUM $\cdot$ Projet M2}
   \end{tcolorbox}%
   \vspace{2pt}%
   {\color{estincrimson}\rule{\linewidth}{2.5pt}}%
@@ -103,8 +119,10 @@
 % --- Page de garde ---
 \newcommand{\sprintcover}[6]{%
   \begin{titlepage}
+    \setlength{\parindent}{0pt}\raggedright
     \estinband
-    \vspace{2.2cm}
+    \vspace{1.2cm}
+    {\sffamily\bfseries\LARGE\color{estinnavy}Conception et réalisation d'une solution intelligente de gestion des absences par cartes RFID\par}\vspace{1.2cm}
     {\sffamily\bfseries\color{estincrimson}\large #1}\par\vspace{0.4cm}
     {\sffamily\bfseries\Huge\color{estindeep}#2}\par\vspace{0.3cm}
     {\sffamily\Large\color{estinnavy}#3}\par\vspace{0.8cm}
@@ -114,7 +132,7 @@
       Période & #4 \\
       Statut & #5 \\
       Dépôt & \url{https://github.com/HAROUNTOUM/SCRUM} \\
-      Institution & ESTIN -- authentification $\texttt{@estin.dz}$ \\
+      Institution & ESTIN -- authentification \estinmail \\
       \bottomrule
     \end{tabularx}
     \vfill
@@ -129,6 +147,7 @@
 
 % Tableaux plus lisibles
 \renewcommand{\arraystretch}{1.18}
-\captionsetup{font={small,color=estinink!75},labelfont=bf,labelsep=endash}
+\captionsetup{font={small,color=estinink!75},labelfont={normalfont,bf},labelsep=endash}
+\AtBeginDocument{\renewcommand{\figurename}{Figure}}
 
 \endinput

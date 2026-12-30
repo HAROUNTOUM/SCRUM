@@ -1,7 +1,7 @@
-# Compilation des trois rapports de sprint (XeLaTeX)
+# Compilation des rapports de sprint et de la revue finale (XeLaTeX)
 XELATEX ?= xelatex
 BUILDDIR := build
-REPORTS := sprint1-cadrage sprint2-socle sprint3-integration
+REPORTS := sprint1-cadrage sprint2-socle sprint3-integration revue-finale
 
 .PHONY: all clean $(REPORTS)
 

@@ -33,6 +33,29 @@ def login_error_message(code: str) -> str | None:
     return template.format(domain=settings.GOOGLE_ALLOWED_DOMAIN) if template else None
 
 
+class AccessRefused(Exception):
+    """Sign-in refused; `code` is a key of LOGIN_ERRORS, the text is its message."""
+
+    def __init__(self, code: str):
+        super().__init__(login_error_message(code))
+        self.code = code
+
+
+def authorized_user(email: str, verified, linked_user: User | None = None) -> User:
+    """The account a Google identity may open. Shared by the web and mobile sign-ins."""
+    email = (email or "").strip().lower()
+    if not email.endswith("@" + settings.GOOGLE_ALLOWED_DOMAIN.lower()):
+        raise AccessRefused("domaine")
+    if verified is not True:
+        raise AccessRefused("non_verifie")
+    user = linked_user or User.objects.filter(email__iexact=email).first()
+    if user is None:
+        raise AccessRefused("inconnu")
+    if not user.is_active:
+        raise AccessRefused("desactive")
+    return user
+
+
 def _refuse(code: str) -> ImmediateHttpResponse:
     return ImmediateHttpResponse(HttpResponseRedirect(f"{reverse('login')}?{urlencode({'erreur': code})}"))
 
@@ -46,20 +69,11 @@ class EstinSocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request: HttpRequest, sociallogin) -> None:
         data = sociallogin.account.extra_data or {}
         email = (data.get("email") or getattr(sociallogin.user, "email", "") or "").strip().lower()
-        domain = settings.GOOGLE_ALLOWED_DOMAIN.lower()
-        if not email.endswith("@" + domain):
-            raise _refuse("domaine")
-        if data.get("email_verified", data.get("verified_email")) is not True:
-            raise _refuse("non_verifie")
-
-        if sociallogin.is_existing:  # Google account already linked to a user
-            user = sociallogin.user
-        else:
-            user = User.objects.filter(email__iexact=email).first()
-            if user is None:
-                raise _refuse("inconnu")
-        if not user.is_active:
-            raise _refuse("desactive")
+        verified = data.get("email_verified", data.get("verified_email"))
+        try:  # is_existing: the Google account is already linked to a user
+            user = authorized_user(email, verified, sociallogin.user if sociallogin.is_existing else None)
+        except AccessRefused as exc:
+            raise _refuse(exc.code) from exc
         if not sociallogin.is_existing:
             sociallogin.connect(request, user)
             audit(user, "google_linked", f"user:{user.pk}", "", email)

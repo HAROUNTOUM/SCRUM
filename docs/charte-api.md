@@ -12,6 +12,7 @@ Statut : validée au Sprint 1 ; opérationnelle au Sprint 2.
 |---|---|
 | Interface Web | Session OAuth Google `@estin.dz` (`allauth`) + CSRF sur les écritures |
 | Lecteurs RFID | En-tête `X-Reader-Token` (ADR-004) |
+| Application mobile | `Authorization: Bearer <jeton>` sous `/api/v1/` (ADR-007) |
 | Administration de secours | `/admin/` réservé au super-administrateur |
 
 ## Codes de statut
@@ -45,3 +46,16 @@ Content-Type: application/json
 
 Le serveur décide de tout (ADR-003) ; l'horloge du serveur fait foi. Limiter `/api/scan/` au
 niveau du reverse proxy.
+
+## API mobile `/api/v1/`
+Toutes les routes exigent un jeton, sauf `config/`, `auth/nonce/`, `auth/google/` et `auth/demo/`.
+
+| Espace | Routes |
+|---|---|
+| Commun | `config/` · `auth/{nonce,google,demo,logout}/` · `me/` · `notifications/` · `notifications/{id}/read/` · `notifications/read-all/` · `justifications/{id}/document/` |
+| Étudiant | `student/summary/` · `student/absences/?eligible=1` · `student/justifications/` (GET, POST multipart : `absences`, `reason`, `document`) |
+| Enseignant | `teacher/sessions/` · `teacher/sessions/{id}/` · `…/close/` |
+| Administrateur | `admin/dashboard/` · `admin/sessions/` · `admin/sessions/{id}/` · `…/{cancel,makeup,corrections}/` · `admin/justifications/?status=` · `…/{id}/decision/` · `admin/absences/?at_threshold=1` · `admin/alerts/` · `admin/hours/?granularity=` · `admin/scans/?refused=1` |
+
+Collections : `{"items": [...], "next_cursor": "…" | null}`, page suivante avec `?cursor=`.
+Un refus métier sur un changement d'état (séance déjà clôturée, demande déjà traitée) renvoie `409`.

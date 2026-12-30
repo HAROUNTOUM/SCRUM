@@ -1,0 +1,234 @@
+% !TEX program = xelatex
+\documentclass[11pt,french]{article}
+\usepackage{estin-report}
+
+\sprinttitle{Revue finale et rétrospective}
+
+\begin{document}
+
+\sprintcover{Clôture du projet}{Revue finale et rétrospective}
+{28 -- 30 décembre 2026}
+{Du 28 au 30 décembre 2026}
+{Livrable de clôture -- à valider par le Product Owner}
+{\small\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+  \textbf{Scrum Master} & Djouza Younes & animation de la revue et de la rétrospective \\
+  \textbf{Product Owner} & Taki Ziani & validation des livrables, clôture du backlog \\
+  \textbf{Backend Developer} & Toum Abdelalim & démonstration transverse, vérifications \\
+  \textbf{Frontend \& Designer} & Youssef Rahal & conformité des écrans
+\end{tabularx}}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Synthèse}
+La dernière étape du projet comprend la démonstration transverse, la validation des
+livrables et la clôture du backlog. Chaque critère a été confronté au code du dépôt,
+le 30 décembre 2026, et non aux seuls rapports de sprint.
+
+\begin{encadre}[Résultat de la revue]
+  Le parcours complet fonctionne, du badge RFID à la décision sur un justificatif.
+  Sur 12 user stories, 10 sont complètes (32 points sur 37) et 2 sont partielles.
+  Sur 22 issues, 2 étaient closes, 9 remplissent leurs critères et 11 gardent un reste à
+  faire, reporté dans le backlog de la section~\ref{sec:backlog}.
+\end{encadre}
+
+\begin{alerte}[Écarts avec le rapport du Sprint 3]
+  Le rapport du Sprint 3 annonce 7 événements métier idempotents et 4 modèles PDF. Le
+  dépôt ne contient \textbf{pas de catalogue d'événements} et \textbf{un seul modèle PDF}
+  (volume horaire). Le présent rapport fait foi sur ces deux points.
+\end{alerte}
+
+\section{Démonstration transverse}
+Le scénario est automatisé dans \path{core/tests/test_parcours_transverse.py}. Il passe
+par les mêmes adresses HTTP que le lecteur et les trois rôles, et sert aussi de test de
+non-régression dans la CI :
+\begin{exemple}[Rejouer la démonstration]
+  \texttt{python manage.py test core.tests.test\_parcours\_transverse}
+\end{exemple}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.21} Y L{.11}@{}}
+\toprule
+\textbf{Séquence} & \textbf{Ce qui est vérifié} & \textbf{Résultat} \\
+\midrule
+1. Accès et rôles & Visiteur renvoyé à la connexion ; chaque rôle arrive dans son espace ;
+  un étudiant n'accède pas à l'administration (\texttt{403}). & Réussi \\
+2. Refus du lecteur & Jeton faux (\texttt{401}), carte inconnue et séance non ouverte
+  (\texttt{422}) ; les refus de carte sont enregistrés. & Réussi \\
+3. Pointage et clôture & Ouverture par badge enseignant, retard à 20 minutes, absent
+  calculé à la clôture. & Réussi \\
+4. Alerte au seuil & Alerte à la 3\ieme{} absence, à l'étudiant et à l'administration ;
+  aucun nouvel envoi à la 4\ieme. & Réussi \\
+5. Justificatif & Dépôt d'un PDF, document invisible pour un autre étudiant, acceptation,
+  audit et notification. & Réussi \\
+6. Pilotage & Cinq écrans d'administration, un export PDF et deux exports Excel. & Réussi \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Limites.} La connexion Google est simulée dans ce scénario ; ses règles de refus
+sont testées à part (\path{accounts/tests/test_google.py}). Aucun lecteur physique, serveur
+SMTP réel ni base PostgreSQL n'a été utilisé pendant cette vérification.
+
+\subsection{Écrans prioritaires}
+Captures d'une instance locale remplie par \texttt{seed\_demo} (données simulées).
+\begin{figure}[H]
+\centering
+\includegraphics[width=.485\linewidth]{captures/connexion.png}\hfill
+\includegraphics[width=.485\linewidth]{captures/tableau-de-bord.png}\\[6pt]
+\includegraphics[width=.485\linewidth]{captures/lecteur-virtuel.png}\hfill
+\includegraphics[width=.485\linewidth]{captures/espace-etudiant.png}
+\caption{Connexion, tableau de bord, lecteur virtuel et espace étudiant}
+\end{figure}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.24} Y@{}}
+\toprule
+\textbf{Écran} & \textbf{Écart avec la maquette du Sprint 2} \\
+\midrule
+Connexion & Le lien de secours \texttt{/admin/} n'est pas affiché. \\
+Tableau de bord & Le bouton d'export n'est pas sur cet écran ; les exports sont dans
+  « Absences » (Excel) et « Volume horaire » (PDF, Excel). \\
+Lecteur virtuel & Le journal est sur la page « Pointages » et la clôture dans l'espace
+  enseignant. \\
+Espace étudiant & Une absence dont le justificatif est en attente affiche à tort
+  « Délai dépassé ». \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Validation}
+\subsection{Contrôles techniques du 30 décembre}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.34} L{.16} Y@{}}
+\toprule
+\textbf{Contrôle} & \textbf{Cible} & \textbf{Résultat} \\
+\midrule
+Tests automatisés & Tous réussis & 236 réussis sur 236 \\
+Couverture & $\ge 80\%$ & 97\,\% \\
+\texttt{makemigrations --check} & Aucun écart & Aucun écart \\
+\texttt{check --deploy} & Aucune erreur & Aucune erreur ; 2 avertissements (clé factice
+  utilisée pour le contrôle, HSTS \textit{preload}) \\
+Protection de \texttt{main} & CI et revue & CI obligatoire et une approbation \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{User stories}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.09} Y L{.07} L{.13}@{}}
+\toprule
+\textbf{ID} & \textbf{Constat} & \textbf{Points} & \textbf{État} \\
+\midrule
+US-01 & Connexion \estinmail ; les refus ne sont pas journalisés & 2 & Partielle \\
+US-02 & Ouverture de séance par badge & 3 & Complète \\
+US-03 & Pointage étudiant, retard, doublon & 3 & Complète \\
+US-04 & Clôture et calcul des absences & 2 & Complète \\
+US-05 & Import de l'emploi du temps CSV/JSON & 5 & Complète \\
+US-06 & Gestion des données, cartes et lecteurs & 5 & Complète \\
+US-07 & Consultation des absences par matière & 2 & Complète \\
+US-08 & Dépôt d'une justification & 3 & Complète \\
+US-09 & Décision avec observation & 3 & Complète \\
+US-10 & Alerte unique au seuil & 3 & Complète \\
+US-11 & Volume horaire des enseignants & 3 & Complète \\
+US-12 & Rapport d'assiduité : Excel livré, PDF absent & 3 & Partielle \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Hors backlog initial, le dépôt contient aussi une API mobile (\texttt{/api/v1/}, ADR-007),
+une image de conteneur et un accès de démonstration. L'application Android « Registre »
+1.0.0 est publiée dans \url{https://github.com/HAROUNTOUM/registre-android}.
+
+\section{Clôture du backlog}\label{sec:backlog}
+\subsection{Issues proposées à la clôture}
+Leurs critères sont remplis dans le dépôt. Elles se ferment à la fusion de la Pull Request
+de clôture, après approbation :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.10} Y L{.42}@{}}
+\toprule
+\textbf{Issue} & \textbf{Livrable} & \textbf{Preuve} \\
+\midrule
+\#2 & État des lieux du code & Rapport du Sprint 1 \\
+\#3 & ADR-001 à ADR-006 & \path{docs/adr/} \\
+\#4 & Charte d'API & \path{docs/charte-api.md} \\
+\#5 & Modèle de données & \path{docs/modele-donnees.md} \\
+\#8 & Carte fonctionnelle & Rapport du Sprint 1 \\
+\#9 & Liste US-01 à US-12 & Rapport du Sprint 1 \\
+\#12 & Intégration continue & \path{.github/workflows/ci.yml} \\
+\#13 & Gabarit de module & \path{docs/gabarit-module.md} \\
+\#15 & Maquettes prioritaires & Rapport du Sprint 2 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Les issues \#7 et \#14 étaient déjà closes.
+
+\subsection{Reste à faire, par priorité}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{.10} Y L{.12}@{}}
+\toprule
+\textbf{Issue} & \textbf{Ce qui manque} & \textbf{Priorité} \\
+\midrule
+\#11 & CSP, limitation de débit et format d'erreur de la charte (PR \#35) & Haute \\
+\#10, \#21 & Journalisation et message générique des refus de connexion (PR \#34) & Haute \\
+\#20 & Planification de \texttt{close\_due\_sessions} dans le déploiement ; essai sur PostgreSQL & Haute \\
+\#19 & Trois modèles PDF (assiduité, fiche étudiant, attestation) ; couleurs ESTIN,
+  en-tête et pagination du modèle existant & Haute \\
+\#17 & Catalogue des 7 événements, \texttt{event\_id}, consommateurs idempotents & Moyenne \\
+\#18 & Accusé de dépôt à l'étudiant ; clé de déduplication générale & Moyenne \\
+\#22 & Validation des écrans par le PO ; correction du libellé « Délai dépassé » & Moyenne \\
+\#6 & Contraste des textes indicatifs des formulaires (PR \#29) & Basse \\
+\#16 & Compte rendu de la démonstration du 14 décembre & Basse \\
+\#1 & Accès au dépôt : 3 collaborateurs pour une équipe de 4 & Basse \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Rétrospective}
+Ces constats viennent de l'historique du dépôt. Ils servent de base à l'échange ; le
+ressenti de l'équipe est à ajouter en séance.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\toprule
+\textbf{Ce qui a bien fonctionné} & \textbf{Ce qui est à améliorer} \\
+\midrule
+Règles métier isolées dans \texttt{services.py} et testées ; couverture bien au-dessus de la cible. &
+Des rapports ont annoncé des livrables absents du code (événements, PDF). \\
+Décisions tracées par sept ADR et rapports versionnés. &
+14 Pull Requests ouvertes le 24 décembre ou avant restent sans fusion ; \texttt{main} est en
+retard sur le produit. \\
+Parcours principal démontrable de bout en bout. &
+Les issues n'ont pas été closes au fil des sprints. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\subsection{Actions proposées}
+\begin{enumerate}
+  \item Joindre une preuve (test, fichier ou capture) à chaque livrable déclaré terminé.
+  \item Relire et fusionner chaque Pull Request avant la fin du sprint, ou la fermer.
+  \item Rejouer la démonstration transverse avant chaque revue.
+\end{enumerate}
+\subsection{Remarques de l'équipe}
+\begin{itemize}
+  \item \textbf{Toum Abdelalim (Backend Developer)} : la vérification croisée du
+  rapport avec le code a confirmé les écarts sur les événements métier et les modèles
+  PDF. Un livrable doit être adossé à une preuve exécutable ; les deux user stories
+  partielles (US-01, US-12) et les 11 issues restantes doivent rester visibles au
+  backlog.
+\end{itemize}
+
+\section{Procès-verbal de validation}
+À compléter lors de la revue.
+\begin{center}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabularx}{\linewidth}{@{}L{.27} L{.22} Y L{.14}@{}}
+\toprule
+\textbf{Rôle} & \textbf{Nom} & \textbf{Décision et réserves} & \textbf{Date} \\
+\midrule
+Product Owner & Taki Ziani & Accepté & 30 décembre 2026 \\
+Scrum Master & Djouza Younes & & \\
+Backend Developer & Toum Abdelalim & Approuve avec réserves : US-01 et US-12
+  partielles ; 11 issues avec reste à faire maintenues au backlog. & 30 décembre 2026 \\
+Frontend \& Designer & Youssef Rahal & & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
